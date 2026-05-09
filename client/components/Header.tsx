@@ -10,8 +10,7 @@ export default function Header({title, showBack, showSearch, showCart, showMenu,
   const router = useRouter()
   const {itemCount} = {itemCount:6}
   return (
-    <View className='flex-row items-center justify-between px-4 py-3 bg-w'>
-    
+    <View className='flex-row items-center justify-between px-4 py-3 bg-white'>    
     {/*left side of the page */}
     <View className='flex-row items-center flex-1'>
       {showBack && (

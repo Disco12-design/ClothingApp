@@ -9,7 +9,7 @@ export default function CategoryItems({ item, isSelected, onPress }: CategoryIte
     <TouchableOpacity className='mr-4 items-center' onPress={onPress}>
       <View
         className={`w-14 h-14 rounded-full items-center justify-center mb-2 ${
-          isSelected ? 'bg-primary' : 'bg-surface'
+          isSelected ? 'bg-primary' : ' #1111111'
         }`}
       >
         <Ionicons

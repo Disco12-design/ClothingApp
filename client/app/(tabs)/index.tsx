@@ -14,7 +14,7 @@ export default function Home() {
   const { width } = Dimensions.get('window')
   const [activeBannerIndex, setActiveBannerIndex] = useState(0)
   const [products, setProducts] = useState<Product[]>([])
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
   const router = useRouter()
 
   const categories = [
@@ -144,7 +144,7 @@ export default function Home() {
               // {/*this section is responsible for showing the 4 products */}
             <View className='mt-5 flex-row flex-wrap justify-between'>
               {products.slice(0,4).map((product)=>(
-                // {/* the product card was created on a different page the link is below */}f
+                // {/* the product card was created on a different page the link is below */}
              <ProductCard key={product._id} product={product} />
               ))}
               </View>
@@ -154,7 +154,7 @@ export default function Home() {
           {/* Newsletter section must create a working newsletter research on youtube how it can auto generate the newsletter */}
           <View className='flex-1  items-center'>
             <Text className='font-bold text-2xl'>Join the revolution</Text>
-            <Text className='text-center font-light mt-4'>Subscribe to our newsletter and get 10% of your first purchase.</Text>
+            <Text className='text-center font-light mt-4'>Subscribe to our newsletter and get 10% off your first purchase.</Text>
             <TouchableOpacity className='bg-black rounded-full py-3 items-center  w-2/4 mt-5'>
               <Text className='text-yellow-50'>Subscribe Now</Text>
             </TouchableOpacity>

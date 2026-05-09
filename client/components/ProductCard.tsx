@@ -9,13 +9,12 @@ export default function ProductCard({ product }: ProductCardProps) {
 
     const isLiked = false
   return (
-    <Link href={`products/${product._id}`} asChild>
+    <Link href={`/products/${product._id}`} asChild>
       <TouchableOpacity className="w-[48%] mb-4 bg-white rounded-lg overflow-hidden" onPress={(e)=>{
         e.stopPropagation();
       }}>
         <View className="relative h-56">
-          <Image source={{ uri: product.images[0] }} className="w-full h-full" resizeMode="cover" />
-
+          <Image source={{ uri: product.images?.[0] ?? '' }} className="w-full h-full" resizeMode="cover" />
           {/*the favorite icon for my app */ }
           <TouchableOpacity className="absolute top-1 right-2  py-2 ml-4 bg-white rounded-full z-5 p-2">
           <Ionicons name={isLiked ? 'heart' : 'heart-outline'} size={20} color={isLiked ? COLORS.accent : COLORS.primary} />
