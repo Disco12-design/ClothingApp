@@ -141,7 +141,7 @@ export default function Home() {
               <ActivityIndicator size={'large'}/>
             ):
             (
-              // {/*this section is responsible for showing the 4 products */}
+              //  {/* the product card was created on a different page the link is below */}
             <View className='mt-5 flex-row flex-wrap justify-between'>
               {products.slice(0,4).map((product)=>(
                 // {/* the product card was created on a different page the link is below */}
