@@ -143,7 +143,7 @@ export default function Home() {
             <ActivityIndicator size={'large'} />
           ) : (
             <View className='mt-5 flex-row flex-wrap justify-between'>
-              {products.slice(0, 9).map((product) => (
+              {products.slice(0, 4).map((product) => (
                 <ProductCard
                   key={product._id}
                   product={product}
