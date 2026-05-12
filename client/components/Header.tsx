@@ -63,7 +63,6 @@ export default function Header({
 
         {showCart && (
           <TouchableOpacity onPress={() => router.push("/(tabs)/cart")}>
-            {" "}
             {/* this is how you navigate to a different page */}
             <View className="relative">
               <Ionicons name="bag-outline" size={28} color={COLORS.primary} />
