@@ -1,12 +1,4 @@
-import {
-  View,
-  Text,
-  ActivityIndicator,
-  ScrollView,
-  Image,
-  Dimensions,
-  TouchableOpacity,
-} from "react-native";
+import {View,Text,ActivityIndicator,ScrollView,Image, Dimensions,TouchableOpacity,} from "react-native";
 import React, { useEffect, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Product } from "@/constants/types";
@@ -142,12 +134,12 @@ export default function ProductDetails() {
 
         {/*price*/}
 
-        <View className="px-4 bg-black/40 mb-4">          
+        <View className="px-4 bg-black/40 -mb-2">          
         <Text className="text-xl font-bold">R{product.price.toFixed(2)}</Text>
         </View>
 
         {/*size*/}
-        <View className="flex-row px-5 bg-black/40 py-3 gap-4  ">
+        <View className="flex-row px-5 bg-black/40 py-3 gap-4 mt-2  ">
           {product.sizes && product.sizes.length > 0}
           <>
             <View className="bg-white/20 rounded-full items-center justify-center">
