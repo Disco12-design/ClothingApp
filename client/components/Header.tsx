@@ -22,7 +22,7 @@ export default function Header({
       <View className="flex-row items-center flex-1">
         {showBack && (
           <TouchableOpacity onPress={() => router.back()} className="mr-4">
-            <Ionicons name="arrow-back" size={24} color="back" />
+            <Ionicons name="arrow-back" size={24} color="black" />
           </TouchableOpacity>
         )}
 
