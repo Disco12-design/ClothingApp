@@ -9,8 +9,7 @@ export default function CartItems({
   onRemove,
   onUpdateQuantity,
 }: CartItemProps) {
-  const imageUrl = item.product.images[0];
-
+  const imageUrl = item.product.images?.[0] || '';
   return (
     <View className="flex-row mb-4 rounded-2xl bg-secondary  items-center">
       {/* Image */}
