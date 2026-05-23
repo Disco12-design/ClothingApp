@@ -27,8 +27,7 @@ export default function Favorites() {
         </ScrollView>
       ): (
            <View className="flex-1 items-center justify-center ">
-          <Text className="text-gray-600 text-xl">Your wish is empty</Text>
-
+          <Text className="text-gray-600 text-xl">Your wishlist is empty</Text>
           <TouchableOpacity
             className="bg-black  rounded-full flex-row mt-4"
             onPress={() => router.push("/product/shop")}>
