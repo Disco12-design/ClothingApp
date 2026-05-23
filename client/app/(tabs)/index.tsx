@@ -115,7 +115,7 @@ export default function Home() {
               isSelected={false}
               onPress={() =>
                 router.push({
-                  pathname: '/shop',
+                  pathname: '/product/shop',
                   params: {
                     category: cat.id === 'all' ? '' : cat.name,
                   },
@@ -132,7 +132,7 @@ export default function Home() {
               Popular
             </Text>
 
-            <TouchableOpacity onPress={() => router.push('/shop')}>
+            <TouchableOpacity onPress={() => router.push('/product/shop')}>
               <Text className='text-secondary text-sm'>
                 See all
               </Text>

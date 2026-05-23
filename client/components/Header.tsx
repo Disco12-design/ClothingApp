@@ -22,7 +22,7 @@ export default function Header({
       <View className="flex-row items-center flex-1">
         {showBack && (
           <TouchableOpacity onPress={() => router.back()} className="mr-4">
-            <Ionicons name="arrow-back" size={24} color="white" />
+            <Ionicons name="arrow-back" size={24} color="black" />
           </TouchableOpacity>
         )}
 
@@ -45,7 +45,7 @@ export default function Header({
           </View>
         ) : (
           title && (
-            <Text className="text-xl font-bold text-white text-center flex-1 mr-8">
+            <Text className="text-xl font-bold text-black text-center flex-1 mr-8">
               {title}
             </Text>
           )

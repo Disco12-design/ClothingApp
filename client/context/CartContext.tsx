@@ -2,13 +2,7 @@ import { dummyCart } from "@/assets/assets";
 import { Product } from "@/constants/types";
 
 // React hooks and utilities
-import {
-  createContext,
-  ReactNode,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import {createContext, ReactNode, useContext, useEffect,useState} from "react";
 
 /*
 |--------------------------------------------------------------------------
