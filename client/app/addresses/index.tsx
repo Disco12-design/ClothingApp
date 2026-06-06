@@ -26,14 +26,16 @@ export default function Addresses() {
     const [isEditing, setIsEditing] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);
 
-    useEffect(() => {
-        fetchAddresses();
-    }, []);
+   
 
     const fetchAddresses = async () => {
-        setAddresses(dummyAddress as any);
+        setAddresses(dummyAddress as any []);
         setLoading(false);
     };
+
+     useEffect(() => {
+        fetchAddresses();
+    }, []);
 
     const handleEditSearch = (item: Address) => {
         setIsEditing(true);
@@ -184,7 +186,7 @@ export default function Addresses() {
                                 {submitting ? (
                                     <ActivityIndicator color="white" />
                                 ) : (
-                                    <Text className="text-white font-bold text-lg">Save Address</Text>
+                                    <Text className="text-white font-bold text-lg">Save Address </Text>
                                 )}
                             </TouchableOpacity>
                         </ScrollView>

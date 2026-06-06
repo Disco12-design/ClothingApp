@@ -53,7 +53,7 @@ export default function Cart() {
               <Text className="text-xl font-bold">R{total.toFixed(2)}</Text>
             </View>
 
-              <TouchableOpacity className="w-full bg-black py-4 items-center justify-center rounded-full" onPress={()=> router.push('/checkout')}>
+              <TouchableOpacity className="w-full bg-black py-4 items-center justify-center rounded-full" onPress={()=> router.push('/product/checkout')}>
                 <Text className="text-white text-xl">Checkout</Text>
               </TouchableOpacity>
           
