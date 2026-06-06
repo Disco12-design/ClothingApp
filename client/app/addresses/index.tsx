@@ -184,7 +184,7 @@ export default function Addresses() {
                                 {submitting ? (
                                     <ActivityIndicator color="white" />
                                 ) : (
-                                    <Text className="text-white font-bold text-lg">Save Address</Text>
+                                    <Text className="text-white font-bold text-lg">Save Address </Text>
                                 )}
                             </TouchableOpacity>
                         </ScrollView>

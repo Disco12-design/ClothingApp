@@ -52,7 +52,7 @@ export default function OrderDetails() {
 
     return (
         <SafeAreaView className="flex-1 bg-surface" edges={['top']}>
-            <Header title={`Order #${order.orderNumber}`} showBack />
+            <Header title={`Order ${order.orderNumber}`} showBack />
 
             <ScrollView className="flex-1 px-4 pt-4">
                 {/* Order Status */}
