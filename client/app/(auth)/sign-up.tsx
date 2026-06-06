@@ -9,7 +9,7 @@ import { useAuth } from "@clerk/expo";
 import { COLORS } from "@/constants";
 
 export default function SignUpScreen() {
-  const { signUp, errors, fetchStatus } = useSignUp();
+  const { signUp, errors, isLoaded:fetchStatus } = useSignUp();
   const router = useRouter();
 
   const [emailAddress, setEmailAddress] = useState("");
@@ -51,6 +51,7 @@ export default function SignUpScreen() {
         return;
       }
 
+      //verifying the email section
       await signUp.verifications.sendEmailCode();
       setPendingVerification(true);
     } catch (err: any) {
@@ -64,7 +65,7 @@ export default function SignUpScreen() {
     }
   };
 
-  // ✅ VERIFY EMAIL CODE
+// getting the code for me 
   const onVerifyPress = async () => {
     if (!code) {
       Toast.show({
@@ -207,13 +208,13 @@ export default function SignUpScreen() {
         </>
       ) : (
         <>
-          {/* Back Button */}
           <TouchableOpacity
-            onPress={() => router.back()}
+            onPress={() => setPendingVerification(false)}
             className="absolute top-12 z-10"
           >
             <Ionicons name="arrow-back" size={24} color={COLORS.primary} />
           </TouchableOpacity>
+          
 
           {/* Verification Header */}
           <View className="items-center mb-8">

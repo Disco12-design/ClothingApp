@@ -14,7 +14,7 @@ export default function Orders() {
     const [loading, setLoading] = useState(true);
 
     const fetchOrders = async () => {
-        setOrders(dummyOrders as any[]);
+        setOrders(dummyOrders as Order[]);
         setLoading(false);
     };
 
