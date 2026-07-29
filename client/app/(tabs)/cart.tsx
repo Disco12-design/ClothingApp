@@ -31,7 +31,8 @@ export default function Cart() {
                 onRemove={() => removeFromCart(item.id, item.size)}
                 onUpdateQuantity={(q) => updateQuantity(item.id, q, item.size)}
               />
-            ))}          </ScrollView>
+            ))}
+          </ScrollView>
 
           <View className="p-4 bg-white rounded-t-3xl shadow-sm">
             {/*subtotal*/}
@@ -53,10 +54,12 @@ export default function Cart() {
               <Text className="text-xl font-bold">R{total.toFixed(2)}</Text>
             </View>
 
-              <TouchableOpacity className="w-full bg-black py-4 items-center justify-center rounded-full" onPress={()=> router.push('/product/checkout')}>
-                <Text className="text-white text-xl">Checkout</Text>
-              </TouchableOpacity>
-          
+            <TouchableOpacity
+              className="w-full bg-black py-4 items-center justify-center rounded-full"
+              onPress={() => router.push("/product/checkout")}
+            >
+              <Text className="text-white text-xl">Checkout</Text>
+            </TouchableOpacity>
           </View>
         </>
       ) : (

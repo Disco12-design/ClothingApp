@@ -1,35 +1,27 @@
-import { View, Text, ScrollView, TouchableOpacity, Image} from "react-native";
-import React, { useEffect } from "react";
+import { View, Text, ScrollView, TouchableOpacity, Image } from "react-native";
+import React from "react";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Header from "@/components/Header";
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS, PROFILE_MENU } from "@/constants";
-import { useClerk, useUser } from "@clerk/expo";
+
+// Placeholder user data — swap this out for your own auth/user source later
+const user = {
+  firstName: "John",
+  lastName: "Doe",
+  emailAddresses: [{ emailAddress: "john.doe@example.com" }],
+  imageUrl: "https://i.pravatar.cc/150?img=12",
+};
 
 export default function Profile() {
-  const { user, isLoaded } = useUser();
-  const { signOut } = useClerk();
   const router = useRouter();
 
-  const handleLogout = async () => {
-    await signOut();
-    router.replace("/(auth)/sign-in");
+  const handleLogout = () => {
+    // Hook up your own logout logic here
+    console.log("Logout pressed");
   };
 
-  if (!isLoaded) {
-    return (
-      <SafeAreaView className="flex-1 items-center justify-center">
-        <Text>Loading profile...</Text>
-      </SafeAreaView>
-    );
-  }
-
-    useEffect(() => {
-    if (isLoaded && user) {
-      user.reload();
-    }
-  }, [isLoaded]);
   return (
     <SafeAreaView className="flex-1 bg-surface" edges={["top"]}>
       <Header title="Profile" />
@@ -38,16 +30,16 @@ export default function Profile() {
         {/* Profile */}
         <View className="items-center mt-8">
           <Image
-            source={{ uri: user?.imageUrl }}
+            source={{ uri: user.imageUrl }}
             className="w-20 h-20 border-2 rounded-full"
           />
 
           <Text className="text-xl font-bold mt-2">
-            {user?.firstName} {user?.lastName}
+            {user.firstName} {user.lastName}
           </Text>
 
           <Text className="text-xs font-light mt-2 text-gray-500">
-            {user?.emailAddresses?.[0]?.emailAddress}
+            {user.emailAddresses[0]?.emailAddress}
           </Text>
         </View>
 
