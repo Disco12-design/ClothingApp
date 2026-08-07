@@ -18,7 +18,6 @@ export default function Profile() {
   const router = useRouter();
 
   const handleLogout = () => {
-    // Hook up your own logout logic here
     console.log("Logout pressed");
   };
 
@@ -53,6 +52,7 @@ export default function Profile() {
                   ? "border-b border-gray-100"
                   : ""
               }`}
+              onPress={() => router.push(item.route as any)}
             >
               <View className="w-10 h-10 items-center justify-center">
                 <Ionicons

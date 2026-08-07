@@ -86,7 +86,7 @@ export default function Checkout() {
               <Text className="font-light leading-5 gap-4">
                 {selectedAddress.street}, {selectedAddress.city}
                 {"\n"}
-                {selectedAddress.state}, {selectedAddress.zipCode}
+                {selectedAddress.province}, {selectedAddress.zipCode}
                 {"\n"}
                 {selectedAddress.country}
               </Text>
