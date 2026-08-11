@@ -76,10 +76,15 @@ export default function Profile() {
 
           {/* Logout */}
           <TouchableOpacity onPress={handleLogout} className="items-center mt-2">
-            <Text className="bg-black px-5 py-3 rounded-full text-white font-medium">
+            <Text className="bg-black px-5 py-3 rounded-full text-red-600 font-medium">
               Logout
             </Text>
           </TouchableOpacity>
+               {/* <TouchableOpacity onPress={()=> router.push("/admin/")}> */}
+            <Text className="bg-black px-5 py-3 rounded-full text-white font-medium">
+              Logout
+            </Text>
+          {/* </TouchableOpacity> */}
         </View>
       </ScrollView>
     </SafeAreaView>
