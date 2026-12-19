@@ -1,17 +1,38 @@
-import {View,Text,ActivityIndicator,ScrollView,Image, Dimensions,TouchableOpacity,} from "react-native";
+import {
+  View,
+  Text,
+  ActivityIndicator,
+  ScrollView,
+  Dimensions,
+  TouchableOpacity,
+} from "react-native";
 import React, { useEffect, useState } from "react";
+import { Image } from "expo-image";
+import * as Haptics from "expo-haptics";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Product } from "@/constants/types";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { dummyProducts } from "@/assets/assets";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { COLORS } from "@/constants";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 
+const IMAGE_HEIGHT = 440;
+const FLOATING_BUTTON =
+  "bg-white rounded-full w-10 h-10 justify-center items-center";
+const FLOATING_SHADOW = {
+  elevation: 3,
+  shadowColor: "#000",
+  shadowOpacity: 0.15,
+  shadowRadius: 4,
+  shadowOffset: { width: 0, height: 2 },
+};
+
 export default function ProductDetails() {
   const { width } = Dimensions.get("window");
+  const insets = useSafeAreaInsets();
 
   const { id } = useLocalSearchParams();
   const router = useRouter();
@@ -19,23 +40,24 @@ export default function ProductDetails() {
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const { addToCart, cartItems, itemCount } = useCart();
+  const { addToCart, itemCount } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
 
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
   const fetchProduct = async () => {
-    setProduct(dummyProducts.find((product) => product._id === id) as any);
+    setProduct(dummyProducts.find((p) => p._id === id) as any);
     setLoading(false);
   };
 
   useEffect(() => {
     fetchProduct();
   }, [id]);
+
   if (loading) {
     return (
-      <SafeAreaView className="flex-1 justify-center items-center">
+      <SafeAreaView className="flex-1 justify-center items-center bg-white">
         <ActivityIndicator size="large" color={COLORS.primary} />
       </SafeAreaView>
     );
@@ -43,157 +65,210 @@ export default function ProductDetails() {
 
   if (!product) {
     return (
-      <SafeAreaView className="flex-1 justify-center items-center">
-        <Text>Product not found</Text>
+      <SafeAreaView className="flex-1 justify-center items-center bg-white">
+        <Text className="text-primary">Product not found</Text>
       </SafeAreaView>
     );
   }
 
   const isLiked = isInWishlist(product._id);
+  const hasSizes = !!product.sizes && product.sizes.length > 0;
+  const hasRating = (product.ratings?.count ?? 0) > 0;
+  const outOfStock = product.stock === 0;
+  const images = product.images ?? [];
+
   const handleAddToCart = () => {
-    if(!selectedSize){
-      Toast.show({type:'info', text1: 'No size selected', text2:'Please select size'})
+    if (hasSizes && !selectedSize) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      Toast.show({ type: "info", text1: "No size selected", text2: "Please select a size" });
       return;
     }
 
-    addToCart(product, selectedSize)
-  }
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    addToCart(product, selectedSize ?? "One size");
+    Toast.show({ type: "success", text1: "Added to cart", text2: product.name });
+  };
+
   return (
     <View className="flex-1 bg-white">
-      <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 110 + insets.bottom }}
+      >
         {/* Product Images */}
-        <View className="relative h-[450px] bg-gray-600 mb-6">
+        <View className="relative bg-surface" style={{ height: IMAGE_HEIGHT }}>
           <ScrollView
             horizontal
             pagingEnabled
             showsHorizontalScrollIndicator={false}
             scrollEventThrottle={16}
             onScroll={(e) => {
-              const slide = Math.ceil(
-                e.nativeEvent.contentOffset.x /
-                  e.nativeEvent.layoutMeasurement.width,
+              setActiveImageIndex(
+                Math.round(e.nativeEvent.contentOffset.x / e.nativeEvent.layoutMeasurement.width),
               );
-
-              setActiveImageIndex(slide);
             }}
           >
-            {product.images?.map((img, index) => (
+            {images.map((img, index) => (
               <Image
                 key={index}
                 source={{ uri: img }}
-                style={{ width: width, height: 450 }}
-                resizeMode="cover"
+                style={{ width, height: IMAGE_HEIGHT }}
+                contentFit="cover"
+                transition={200}
               />
             ))}
           </ScrollView>
 
-          {/* Top Buttons */}
-          <View className="absolute top-10 left-4 right-6 flex-row justify-between z-10">
-            {/* Back Button */}
+          {/* Floating buttons */}
+          <View
+            className="absolute left-4 right-4 flex-row justify-between"
+            style={{ top: insets.top + 8 }}
+          >
             <TouchableOpacity
-              className="bg-black/40 rounded-full w-10 h-10 justify-center items-center"
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
+              className={FLOATING_BUTTON}
+              style={FLOATING_SHADOW}
               onPress={() => router.back()}
             >
-              <Ionicons name="arrow-back" size={24} color={COLORS.background} />
+              <Ionicons name="arrow-back" size={22} color={COLORS.primary} />
             </TouchableOpacity>
 
-            {/* Wishlist Button */}
             <TouchableOpacity
-              className="bg-black/40 rounded-full w-10 h-10 justify-center items-center"
-              onPress={() => toggleWishlist(product)}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel={isLiked ? "Remove from wishlist" : "Add to wishlist"}
+              className={FLOATING_BUTTON}
+              style={FLOATING_SHADOW}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                toggleWishlist(product);
+              }}
             >
               <Ionicons
                 name={isLiked ? "heart" : "heart-outline"}
-                size={24}
+                size={22}
                 color={isLiked ? COLORS.accent : COLORS.primary}
               />
             </TouchableOpacity>
           </View>
 
-          {/* Dots Indicator */}
-          <View className="absolute bottom-5 w-full flex-row justify-center items-center gap-2">
-            {product.images?.map((_, index) => (
-              <View
-                key={index}
-                className={`h-3 rounded-full ${
-                  index === activeImageIndex
-                    ? "w-6 bg-primary"
-                    : "w-3 bg-gray-300"
-                }`}
-              />
-            ))}
-          </View>
-        </View>
-        <View className="bg-black/40 py-4 px-4  flex-row justify-between items-center ">
-          <Text className="text-white text-xl font-bold">{product.name}</Text>
-          <View className="flex-row  mr-6items-start bg-white/20 rounded-full px-1 ">
-            <Ionicons name="star" size={14} color="#fff01b" />
-            <Text className="text-sm  font-semibold ml-1">(4.6)</Text>
-          </View>
-        </View>
-
-        {/*price*/}
-
-        <View className="px-4 bg-black/40 -mb-2">          
-        <Text className="text-xl font-bold">R{product.price.toFixed(2)}</Text>
-        </View>
-
-        {/*size*/}
-        <View className="flex-row px-5 bg-black/40 py-3 gap-4 mt-2  ">
-          {product.sizes && product.sizes.length > 0}
-          <>
-            <View className="bg-white/20 rounded-full items-center justify-center">
-              <Text className="text-xl font-semibold px-2 text-white ">
-                size
+          {/* Image counter */}
+          {images.length > 1 && (
+            <View className="absolute bottom-10 right-4 bg-black/60 rounded-full px-3 py-1">
+              <Text className="text-white text-xs font-semibold">
+                {activeImageIndex + 1}/{images.length}
               </Text>
             </View>
-            <View className="flex-row gap-2">
-              {product.sizes?.map((size) => (
-                <TouchableOpacity
-                  key={size}
-                  onPress={() => setSelectedSize(size)}
-                  className={`w-12 h-12 rounded-full items-center justify-center  ${
-                    selectedSize === size
-                      ? "bg-primary border-gray-500"
-                      : "bg-white border-gray-300"
-                  }`}
-                >
-                  <Text
-                    className={`font-semibold ${
-                      selectedSize === size ? "text-white" : "text-black"
-                    }`}
-                  >
-                    {size}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-
-            </View>
-          </>
+          )}
         </View>
 
-        {/* description*/}
+        {/* Details sheet overlapping the image */}
+        <View className="-mt-6 bg-white rounded-t-3xl px-5 pt-6">
+          <View className="flex-row justify-between items-start">
+            <Text className="flex-1 pr-3 text-2xl font-bold text-primary">{product.name}</Text>
+            {hasRating && (
+              <View className="flex-row items-center bg-surface rounded-full px-2.5 py-1 mt-1">
+                <Ionicons name="star" size={14} color="#F5B301" />
+                <Text className="text-sm font-semibold text-primary ml-1">
+                  {product.ratings.average.toFixed(1)}
+                </Text>
+              </View>
+            )}
+          </View>
 
-              <Text className="py-3 px-4 font-bold text-xl">Description</Text>
-              <Text className="px-4 text-secondary leading-6 mb-4">{product.description}</Text>
+          <View className="flex-row items-baseline mt-2">
+            <Text className="text-2xl font-bold text-primary">R{product.price.toFixed(2)}</Text>
+            {product.comparePrice ? (
+              <Text className="text-base text-muted line-through ml-2">
+                R{product.comparePrice.toFixed(2)}
+              </Text>
+            ) : null}
+          </View>
+
+          {hasRating && (
+            <Text className="text-secondary text-sm mt-1">
+              {product.ratings.count} reviews
+            </Text>
+          )}
+
+          {outOfStock ? (
+            <Text className="text-error text-sm font-medium mt-2">Out of stock</Text>
+          ) : product.stock <= 5 ? (
+            <Text className="text-accent text-sm font-medium mt-2">
+              Only {product.stock} left
+            </Text>
+          ) : null}
+
+          {/* Sizes */}
+          {hasSizes && (
+            <View className="mt-6">
+              <Text className="text-base font-bold text-primary mb-3">Select size</Text>
+              <View className="flex-row flex-wrap gap-3">
+                {product.sizes!.map((size) => {
+                  const selected = selectedSize === size;
+                  return (
+                    <TouchableOpacity
+                      key={size}
+                      activeOpacity={0.8}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected }}
+                      onPress={() => setSelectedSize(size)}
+                      className={`min-w-[48px] h-12 px-3 rounded-xl items-center justify-center border ${
+                        selected ? "bg-primary border-primary" : "bg-white border-border"
+                      }`}
+                    >
+                      <Text className={`font-semibold ${selected ? "text-white" : "text-primary"}`}>
+                        {size}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          )}
+
+          {/* Description */}
+          <Text className="text-base font-bold text-primary mt-6 mb-2">Description</Text>
+          <Text className="text-secondary leading-6">{product.description}</Text>
+        </View>
       </ScrollView>
 
-      {/*add to cart section */}
+      {/* Sticky bottom bar */}
+      <View
+        className="absolute bottom-0 left-0 right-0 bg-white border-t border-border flex-row items-center px-4 pt-3"
+        style={{ paddingBottom: insets.bottom + 12 }}
+      >
+        <TouchableOpacity
+          activeOpacity={0.85}
+          accessibilityRole="button"
+          disabled={outOfStock}
+          onPress={handleAddToCart}
+          className={`flex-1 flex-row h-14 items-center justify-center rounded-full ${
+            outOfStock ? "bg-muted" : "bg-primary"
+          }`}
+        >
+          <Ionicons name="bag-outline" size={20} color={COLORS.background} />
+          <Text className="text-white text-base font-semibold ml-2">
+            {outOfStock ? "Out of stock" : "Add to cart"}
+          </Text>
+        </TouchableOpacity>
 
-      <View className="absolute bottom-1 right-0 left-0 p-4 border-t border-gray-600 flex-row  items-center">
-              {/*add to cart section*/}
-          <TouchableOpacity onPress={handleAddToCart} className=" flex-row w-4/5 bg-black items-center justify-center rounded-full py-4">
-           <Ionicons name="bag" size={20} color={COLORS.background} />
-           <Text className="text-background py-2 left-5 text-base ml-2">Add to Cart</Text>
-           </TouchableOpacity>
-              {/*the total cart section */}
-      <TouchableOpacity onPress={()=> router.push('/(tabs)/cart')} className=" flex-row w-1/5 justify-center relative">
-           <Ionicons name="cart-outline" size={25} color={COLORS.primary} />
-           <View className="absolute  -top-4  right-3 size-5 bg-red-600 min-w-5 justify-center items-center rounded-full px-1  z-10">
-           <Text className="text-white  text-xs font-medium">{itemCount}</Text>
-           </View>
-           </TouchableOpacity>
-       
+        <TouchableOpacity
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel={`Open cart, ${itemCount} items`}
+          onPress={() => router.push("/(tabs)/cart")}
+          className="w-14 h-14 ml-3 rounded-full bg-surface items-center justify-center"
+        >
+          <Ionicons name="cart-outline" size={24} color={COLORS.primary} />
+          {itemCount > 0 && (
+            <View className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-accent items-center justify-center border-2 border-white">
+              <Text className="text-white text-[10px] font-bold">{itemCount}</Text>
+            </View>
+          )}
+        </TouchableOpacity>
       </View>
     </View>
   );

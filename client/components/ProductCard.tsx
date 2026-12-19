@@ -1,5 +1,7 @@
-import { View, Text, TouchableOpacity, Image } from "react-native";
+import { View, Text, TouchableOpacity } from "react-native";
 import React from "react";
+import { Image } from "expo-image";
+import * as Haptics from "expo-haptics";
 import { ProductCardProps } from "@/constants/types";
 import { Link } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -7,41 +9,82 @@ import { COLORS } from "@/constants";
 import { useWishlist } from "@/context/WishlistContext";
 
 export default function ProductCard({ product }: ProductCardProps) {
-    const{toggleWishlist, isInWishlist} = useWishlist()
-    const isLiked = isInWishlist(product._id)
+  const { toggleWishlist, isInWishlist } = useWishlist();
+  const isLiked = isInWishlist(product._id);
+  const hasRating = (product.ratings?.count ?? 0) > 0;
+
   return (
     <Link href={`/product/${product._id}`} asChild>
-      <TouchableOpacity className="w-[48%] mb-4 bg-white rounded-lg overflow-hidden" onPress={(e)=>{
-        e.stopPropagation();
-      }}>
-        <View className="relative h-56">
-          <Image source={{ uri: product.images?.[0] ?? '' }} className="w-full h-full" resizeMode="cover" />
-          {/*the favorite icon for my app */ }
-          <TouchableOpacity className="absolute top-1 right-2  py-2 ml-4 bg-white rounded-full z-5 p-2" onPress={(e)=>{e.stopPropagation(); toggleWishlist(product)}}>
-          <Ionicons name={isLiked ? 'heart' : 'heart-outline'} size={20} color={isLiked ? COLORS.accent : COLORS.primary} />
+      <TouchableOpacity
+        activeOpacity={0.9}
+        accessibilityRole="button"
+        accessibilityLabel={product.name}
+        className="w-[48%] mb-4 bg-white rounded-2xl overflow-hidden border border-border"
+        onPress={(e) => {
+          e.stopPropagation();
+        }}
+      >
+        <View className="relative bg-surface" style={{ aspectRatio: 3 / 4 }}>
+          <Image
+            source={{ uri: product.images?.[0] ?? "" }}
+            style={{ width: "100%", height: "100%" }}
+            contentFit="cover"
+            transition={200}
+          />
+
+          {/* favorite button */}
+          <TouchableOpacity
+            activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel={isLiked ? "Remove from wishlist" : "Add to wishlist"}
+            className="absolute top-2 right-2 w-9 h-9 bg-white rounded-full items-center justify-center"
+            style={{ elevation: 2, shadowColor: "#000", shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 2 } }}
+            onPress={(e) => {
+              e.stopPropagation();
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              toggleWishlist(product);
+            }}
+          >
+            <Ionicons
+              name={isLiked ? "heart" : "heart-outline"}
+              size={18}
+              color={isLiked ? COLORS.accent : COLORS.primary}
+            />
           </TouchableOpacity>
 
-            {/* is Featured top left corner of the page*/}
-            {product.isFeatured && (
-                <View className="absolute top-2 left-2  rounded bg-black/40 py-1 px-2">
-                    <Text  className="text-white text-xs font-bold uppercase">Featured</Text>
-                </View>
-
-            )}
+          {product.isFeatured && (
+            <View className="absolute top-2 left-2 rounded-full bg-primary py-1 px-2.5">
+              <Text className="text-white text-[10px] font-semibold uppercase tracking-wide">
+                Featured
+              </Text>
+            </View>
+          )}
         </View>
 
-        {/* product info  bottom of the page also at the bottom of the page */}
-
         <View className="p-3">
-            <View className="flex-row gap-2">
-                <Ionicons name="star" size={16} color={'#FFD700'}/>
-                <Text className="text-black font-bold text-s right-2">4.6</Text>
-                {/*the number of line was used to only show the text in one line */}
-                <Text className="text-sm font-medium mb-1" numberOfLines={1}>{product.name}</Text>
+          <Text className="text-sm font-medium text-primary" numberOfLines={1}>
+            {product.name}
+          </Text>
+
+          <View className="flex-row items-center justify-between mt-1.5">
+            <View className="flex-row items-baseline">
+              <Text className="font-bold text-primary">R{product.price.toFixed(2)}</Text>
+              {product.comparePrice ? (
+                <Text className="text-xs text-muted line-through ml-1.5">
+                  R{product.comparePrice.toFixed(2)}
+                </Text>
+              ) : null}
             </View>
-            <View className="flex-row justify-center ">
-              <Text className="font-bold text-gray-600">R{product.price.toFixed(2)}</Text>
-            </View>
+
+            {hasRating && (
+              <View className="flex-row items-center">
+                <Ionicons name="star" size={12} color="#F5B301" />
+                <Text className="text-xs text-secondary font-medium ml-1">
+                  {product.ratings.average.toFixed(1)}
+                </Text>
+              </View>
+            )}
+          </View>
         </View>
       </TouchableOpacity>
     </Link>

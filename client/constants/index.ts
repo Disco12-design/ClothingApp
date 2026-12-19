@@ -1,10 +1,11 @@
 export const COLORS = {
     primary: "#111111",
-    secondary: "#666666",
+    secondary: "#6B6B6B",
+    muted: "#9A9A9A",
     background: "#FFFFFF",
-    surface: "#F7F7F7",
+    surface: "#F5F5F5",
     accent: "#FF4C3B",
-    border: "#EEEEEE",
+    border: "#E8E8E8",
     error: "#FF4444",
 };
 
@@ -13,7 +14,7 @@ export const CATEGORIES = [
     { id: 2, name: "Women", icon: "woman-outline" },
     { id: 3, name: "Kids", icon: "happy-outline" },
     { id: 4, name: "Shoes", icon: "footsteps-outline" },
-    { id: 5, name: "Bag", icon: "briefcase-outline" },
+    { id: 5, name: "Bags", icon: "briefcase-outline" },
     { id: 6, name: "Other", icon: "grid-outline" },
 ];
 
