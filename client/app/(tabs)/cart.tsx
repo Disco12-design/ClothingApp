@@ -8,7 +8,7 @@ import EmptyState from "@/components/EmptyState";
 import CartItems from "@/components/CartItems";
 
 export default function Cart() {
-  const { cartItems, cartTotal, removeFromCart, updateQuantity } = useCart();
+  const { cartItems, cartTotal, removeFromCart, changeQuantity } = useCart();
   const router = useRouter();
   const shipping = 35.0;
   const total = cartTotal + shipping;
@@ -27,8 +27,8 @@ export default function Cart() {
               <CartItems
                 key={`${item.id}-${item.size}`}
                 item={item}
-                onRemove={() => removeFromCart(item.id, item.size)}
-                onUpdateQuantity={(q) => updateQuantity(item.id, q, item.size)}
+                onRemove={() => removeFromCart(item.productId, item.size)}
+                onChangeQuantity={(delta) => changeQuantity(item.productId, delta, item.size)}
               />
             ))}
           </ScrollView>

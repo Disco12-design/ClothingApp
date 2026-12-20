@@ -13,10 +13,8 @@ import { Ionicons } from "@expo/vector-icons";
 export default function Checkout() {
   const { cartTotal } = useCart();
   const router = useRouter();
-  const [loading, setLoading] = useState(false);
   const [pageLoading, setPageLoading] = useState(true);
   const [selectedAddress, setSelectedAddress] = useState<Address | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState<"cash" | "stripe">("cash");
   const shipping = 35.0;
   const total = cartTotal + shipping;
 
@@ -31,27 +29,12 @@ export default function Checkout() {
     setPageLoading(false);
   };
 
-  const handlePlaceOrder = async () => {
-    if (!selectedAddress) {
-      Toast.show({
-        type: "error",
-        text1: "error",
-        text2: "Please add shipping address ",
-      });
-
-      return;
-    }
-
-    if (paymentMethod === "stripe")
-      return Toast.show({
-        type: "error",
-        text1: "error",
-        text2: "Stripe not implemented yet ",
-      });
-
-    //cash on delivery
-
-    router.replace("/orders");
+  const handlePlaceOrder = () => {
+    Toast.show({
+      type: "info",
+      text1: "Checkout preview",
+      text2: "Order placement isn't connected yet. No order was placed.",
+    });
   };
 
   useEffect(() => {
@@ -112,13 +95,7 @@ export default function Checkout() {
         {/*payment on delivery */}
         <Text className="font-bold text-lg text-primary">Payment</Text>
 
-        <TouchableOpacity
-          activeOpacity={0.8}
-          accessibilityRole="button"
-          accessibilityState={{ selected: paymentMethod === "cash" }}
-          onPress={() => setPaymentMethod("cash")}
-          className={`bg-white p-4 rounded-2xl mt-3 flex-row items-center border gap-3 ${paymentMethod === "cash" ? "border-primary" : "border-border"}`}
-        >
+        <View className="bg-white p-4 rounded-2xl mt-3 flex-row items-center border border-primary gap-3">
           <Ionicons name="cash-outline" size={22} color={COLORS.primary} />
           <View className="flex-1">
             <Text className="text-base font-semibold text-primary">Cash on delivery</Text>
@@ -126,28 +103,17 @@ export default function Checkout() {
               Pay when you receive your order
             </Text>
           </View>
-          {paymentMethod === "cash" && (
-            <Ionicons name="checkmark-circle" size={24} color={COLORS.primary} />
-          )}
-        </TouchableOpacity>
+          <Ionicons name="checkmark-circle" size={24} color={COLORS.primary} />
+        </View>
 
         {/*card detail section*/}
-        <TouchableOpacity
-          activeOpacity={0.8}
-          accessibilityRole="button"
-          accessibilityState={{ selected: paymentMethod === "stripe" }}
-          onPress={() => setPaymentMethod("stripe")}
-          className={`bg-white p-4 rounded-2xl mt-3 mb-6 flex-row items-center border gap-3 ${paymentMethod === "stripe" ? "border-primary" : "border-border"}`}
-        >
-          <Ionicons name="card-outline" size={22} color={COLORS.primary} />
+        <View className="bg-white p-4 rounded-2xl mt-3 mb-6 flex-row items-center border border-border gap-3 opacity-60">
+          <Ionicons name="card-outline" size={22} color={COLORS.muted} />
           <View className="flex-1">
-            <Text className="text-base font-semibold text-primary">Pay with card</Text>
-            <Text className="text-xs text-secondary mt-0.5">Credit or debit card</Text>
+            <Text className="text-base font-semibold text-secondary">Pay with card</Text>
+            <Text className="text-xs text-secondary mt-0.5">Coming soon</Text>
           </View>
-          {paymentMethod === "stripe" && (
-            <Ionicons name="checkmark-circle" size={24} color={COLORS.primary} />
-          )}
-        </TouchableOpacity>
+        </View>
 
         {/*order summary*/}
         <View className="bg-white p-4 rounded-2xl border border-border mb-8">
@@ -173,15 +139,10 @@ export default function Checkout() {
           <TouchableOpacity
             activeOpacity={0.85}
             accessibilityRole="button"
-            className={`h-14 items-center justify-center rounded-full ${loading ? "bg-muted" : "bg-primary"}`}
+            className="h-14 items-center justify-center rounded-full bg-primary"
             onPress={handlePlaceOrder}
-            disabled={loading}
           >
-            {loading ? (
-              <ActivityIndicator color={"white"} />
-            ) : (
-              <Text className="text-white text-base font-semibold">Place order</Text>
-            )}
+            <Text className="text-white text-base font-semibold">Place order</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

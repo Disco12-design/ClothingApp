@@ -9,7 +9,7 @@ import { COLORS } from "@/constants";
 export default function CartItems({
   item,
   onRemove,
-  onUpdateQuantity,
+  onChangeQuantity,
 }: CartItemProps) {
   const imageUrl = item.product.images?.[0] || "";
 
@@ -50,9 +50,14 @@ export default function CartItems({
         </View>
 
         <View className="flex-row items-center justify-between">
-          <Text className="text-primary text-base font-bold">
-            R{item.product.price.toFixed(2)}
-          </Text>
+          <View>
+            <Text className="text-primary text-base font-bold">
+              R{(item.product.price * item.quantity).toFixed(2)}
+            </Text>
+            <Text className="text-secondary text-xs mt-0.5">
+              {item.quantity} × R{item.product.price.toFixed(2)}
+            </Text>
+          </View>
 
           {/* Quantity stepper */}
           <View className="flex-row items-center border border-border rounded-full">
@@ -61,7 +66,7 @@ export default function CartItems({
               accessibilityRole="button"
               accessibilityLabel="Decrease quantity"
               className="w-10 h-10 items-center justify-center"
-              onPress={() => onUpdateQuantity?.(Math.max(1, item.quantity - 1))}
+              onPress={() => onChangeQuantity?.(-1)}
             >
               <Ionicons name="remove" size={18} color={COLORS.primary} />
             </TouchableOpacity>
@@ -75,7 +80,7 @@ export default function CartItems({
               accessibilityRole="button"
               accessibilityLabel="Increase quantity"
               className="w-10 h-10 items-center justify-center"
-              onPress={() => onUpdateQuantity?.(item.quantity + 1)}
+              onPress={() => onChangeQuantity?.(1)}
             >
               <Ionicons name="add" size={18} color={COLORS.primary} />
             </TouchableOpacity>

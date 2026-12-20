@@ -2,7 +2,7 @@ import { dummyCart } from "@/assets/assets";
 import { Product } from "@/constants/types";
 
 // React hooks and utilities
-import {createContext, ReactNode, useContext, useEffect,useState} from "react";
+import {createContext, ReactNode, useContext, useState} from "react";
 
 /*
 |--------------------------------------------------------------------------
@@ -18,7 +18,7 @@ export type CartItem = {
 
   productId: string; // product database id
 
-  product: Product; // full product object
+  product: Pick<Product, "_id" | "name" | "price" | "images" | "stock">;
 
   quantity: number; // number of products added
 
@@ -56,6 +56,12 @@ type CartContextType = {
   updateQuantity: (
     productId: string,
     quantity: number,
+    size: string
+  ) => Promise<void>;
+
+  changeQuantity: (
+    productId: string,
+    delta: number,
     size: string
   ) => Promise<void>;
 
@@ -106,94 +112,16 @@ export function CartProvider({
   | Stores all products inside cart.
   */
 
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
-
-  /*
-  --------------------------------------------------------------------------
-  | isLoading State
-  --------------------------------------------------------------------------
-  | Used while fetching cart data.
-  */
-
-  const [isLoading, setIsLoading] = useState(false);
-
-  /*
-  --------------------------------------------------------------------------
-  | cartTotal State
-  --------------------------------------------------------------------------
-  | Stores total cart price.
-  */
-
-  const [cartTotal, setCartTotal] = useState(0);
-
-  /*
-  --------------------------------------------------------------------------
-  | fetchCart()
-  --------------------------------------------------------------------------
-  | Simulates fetching cart data from backend/API.
-  |
-  | Currently using dummy data.
-  */
-
-  const fetchCart = async () => {
-
-    // start loading
-    setIsLoading(true);
-
-    // dummy backend response
-    const serverCart = dummyCart;
-
-    /*
-    ------------------------------------------------------------------------
-    | Mapping Backend Data
-    ------------------------------------------------------------------------
-    | Converts backend cart structure into frontend CartItem format.
-    */
-
-    const mappedItems: CartItem[] = serverCart.items.map(
-      (item: any) => ({
-        
-        // unique id
-        id: item.product._id,
-
-        // product id
-        productId: item.product._id,
-
-        // full product object
-        product: item.product,
-
-        // selected quantity
-        quantity: item.quantity,
-
-        // selected size
-        size: item?.size || "M",
-
-        // product price
-        price: item.price,
-      })
-    );
-
-    // saving mapped products into cart
-    setCartItems(mappedItems);
-
-    // saving total cart amount
-    setCartTotal(serverCart.totalAmount);
-
-    // stop loading
-    setIsLoading(false);
-  };
-
-  /*
-  --------------------------------------------------------------------------
-  | useEffect()
-  --------------------------------------------------------------------------
-  | Runs once when app/component loads.
-  | Automatically fetches cart data.
-  */
-
-  useEffect(() => {
-    fetchCart();
-  }, []);
+  const [cartItems, setCartItems] = useState<CartItem[]>(() =>
+    dummyCart.items.map((item) => ({
+      id: item.product._id,
+      productId: item.product._id,
+      product: item.product,
+      quantity: item.quantity,
+      size: item.size,
+      price: item.price,
+    }))
+  );
 
   /*
   --------------------------------------------------------------------------
@@ -209,7 +137,28 @@ export function CartProvider({
   const addToCart = async (
     product: Product,
     size: string
-  ) => {};
+  ) => {
+    setCartItems((items) => {
+      const exists = items.some(
+        (item) => item.productId === product._id && item.size === size
+      );
+      if (exists) {
+        return items.map((item) =>
+          item.productId === product._id && item.size === size
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      }
+      return [...items, {
+        id: product._id,
+        productId: product._id,
+        product,
+        quantity: 1,
+        size,
+        price: product.price,
+      }];
+    });
+  };
 
   /*
   --------------------------------------------------------------------------
@@ -223,7 +172,11 @@ export function CartProvider({
   const removeFromCart = async (
     productId: string,
     size: string
-  ) => {};
+  ) => {
+    setCartItems((items) =>
+      items.filter((item) => item.productId !== productId || item.size !== size)
+    );
+  };
 
   /*
   --------------------------------------------------------------------------
@@ -236,7 +189,31 @@ export function CartProvider({
     productId: string,
     quantity: number,
     size: string = "M"
-  ) => {};
+  ) => {
+    setCartItems((items) =>
+      quantity <= 0
+        ? items.filter((item) => item.productId !== productId || item.size !== size)
+        : items.map((item) =>
+            item.productId === productId && item.size === size
+              ? { ...item, quantity }
+              : item
+          )
+    );
+  };
+
+  const changeQuantity = async (
+    productId: string,
+    delta: number,
+    size: string
+  ) => {
+    setCartItems((items) =>
+      items.map((item) =>
+        item.productId === productId && item.size === size
+          ? { ...item, quantity: Math.max(1, item.quantity + delta) }
+          : item
+      )
+    );
+  };
 
   /*
   --------------------------------------------------------------------------
@@ -245,7 +222,9 @@ export function CartProvider({
   | Removes all products from cart.
   */
 
-  const clearCart = async () => {};
+  const clearCart = async () => {
+    setCartItems([]);
+  };
 
   /*
   --------------------------------------------------------------------------
@@ -264,6 +243,10 @@ export function CartProvider({
     (sum, item) => sum + item.quantity,
     0
   );
+  const cartTotal = cartItems.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
 
   /*
   --------------------------------------------------------------------------
@@ -279,10 +262,11 @@ export function CartProvider({
         addToCart,
         removeFromCart,
         updateQuantity,
+        changeQuantity,
         clearCart,
         cartTotal,
         itemCount,
-        isLoading,
+        isLoading: false,
       }}
     >
       {children}

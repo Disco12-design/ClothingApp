@@ -52,8 +52,11 @@ export default function Home() {
       Toast.show({ type: 'info', text1: 'Enter a valid email', text2: 'We need it to send your 10% off code' })
       return
     }
-    Toast.show({ type: 'success', text1: 'You are in!', text2: 'Check your inbox for your 10% off code' })
-    setEmail('')
+    Toast.show({
+      type: 'info',
+      text1: 'Newsletter signup is coming soon',
+      text2: "Your email hasn't been saved yet.",
+    })
   }
 
   return (
@@ -168,7 +171,7 @@ export default function Home() {
           </Text>
 
           <Text className='text-center text-secondary leading-5 mt-2'>
-            Subscribe to our newsletter and get 10% off your first purchase.
+            Newsletter signup is coming soon. Join once it is available for updates and offers.
           </Text>
 
           <TextInput
