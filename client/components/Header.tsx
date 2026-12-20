@@ -4,6 +4,9 @@ import { HeaderProps } from "@/constants/types";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { COLORS } from "@/constants";
+import { useCart } from "@/context/CartContext";
+
+const ICON_BUTTON = "w-10 h-10 rounded-full bg-surface items-center justify-center";
 
 export default function Header({
   title,
@@ -14,65 +17,85 @@ export default function Header({
   showLogo,
 }: HeaderProps) {
   const router = useRouter();
-  const { itemCount } = { itemCount: 6 };
+  const { itemCount } = useCart();
 
   return (
-    <View className="flex-row items-center justify-between px-4 py-3 bg-white">
-      {/*left side of the page */}
-      <View className="flex-row items-center flex-1">
+    <View className="flex-row items-center px-4 py-2 bg-white">
+      {/* left side */}
+      <View className="w-24 flex-row items-center">
         {showBack && (
-          <TouchableOpacity onPress={() => router.back()} className="mr-4">
-            <Ionicons name="arrow-back" size={24} color="black" />
+          <TouchableOpacity
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+            onPress={() => router.back()}
+            className={ICON_BUTTON}
+          >
+            <Ionicons name="arrow-back" size={22} color={COLORS.primary} />
           </TouchableOpacity>
         )}
 
         {showMenu && (
           <TouchableOpacity
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Open profile"
             onPress={() => router.push("/(tabs)/profile")}
-            className="mr-4"
+            className={ICON_BUTTON}
           >
-            <Ionicons name="menu-outline" size={30} color={COLORS.primary} />
+            <Ionicons name="menu-outline" size={24} color={COLORS.primary} />
           </TouchableOpacity>
         )}
-
-        {showLogo ? (
-          <View className="flex-1">
-            <Image
-              source={require("@/assets/logo.png")}
-              style={{ width: "100%", height: 24 }}
-              resizeMode="contain"
-            />
-          </View>
-        ) : (
-          title && (
-            <Text className="text-xl font-bold text-black text-center flex-1 mr-8">
-              {title}
-            </Text>
-          )
-        )}
-        {!title && !showSearch ? <View className="flex-1" /> : null}
       </View>
 
-      {/*right side of the page */}
-      <View className="flex-row items-center gap-4">
+      {/* center */}
+      <View className="flex-1 items-center justify-center">
+        {showLogo ? (
+          <Image
+            source={require("@/assets/logo.png")}
+            style={{ width: 140, height: 26 }}
+            resizeMode="contain"
+          />
+        ) : title ? (
+          <Text
+            className="text-lg font-bold text-primary"
+            numberOfLines={1}
+            accessibilityRole="header"
+          >
+            {title}
+          </Text>
+        ) : null}
+      </View>
+
+      {/* right side */}
+      <View className="w-24 flex-row items-center justify-end gap-2">
         {showSearch && (
-          <TouchableOpacity>
-            <Ionicons name="search-outline" size={24} color={COLORS.primary} />
+          <TouchableOpacity
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Search"
+            className={ICON_BUTTON}
+          >
+            <Ionicons name="search-outline" size={22} color={COLORS.primary} />
           </TouchableOpacity>
         )}
 
         {showCart && (
-          <TouchableOpacity onPress={() => router.push("/(tabs)/cart")}>
-            {/* this is how you navigate to a different page */}
-            <View className="relative">
-              <Ionicons name="bag-outline" size={28} color={COLORS.primary} />
-              <View className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-red-500 items-center justify-center">
-                <Text className="text-xs text-white font-bold">
-                  {itemCount}
+          <TouchableOpacity
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel={`Cart, ${itemCount} items`}
+            onPress={() => router.push("/(tabs)/cart")}
+            className={ICON_BUTTON}
+          >
+            <Ionicons name="bag-outline" size={22} color={COLORS.primary} />
+            {itemCount > 0 && (
+              <View className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-accent items-center justify-center border-2 border-white">
+                <Text className="text-[10px] text-white font-bold">
+                  {itemCount > 99 ? "99+" : itemCount}
                 </Text>
               </View>
-            
-            </View>
+            )}
           </TouchableOpacity>
         )}
       </View>

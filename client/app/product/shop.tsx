@@ -1,121 +1,172 @@
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native'
-import React, { useEffect, useState } from 'react'
+import { View, Text, TouchableOpacity, FlatList, TextInput, ScrollView } from 'react-native'
+import React, { useEffect, useMemo, useState } from 'react'
+import { useLocalSearchParams } from 'expo-router'
 import { Product } from '@/constants/types'
 import { dummyProducts } from '@/assets/assets'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Header from '@/components/Header'
 import { Ionicons } from '@expo/vector-icons'
-import { FlatList, TextInput } from 'react-native-gesture-handler'
-import { COLORS } from '@/constants'
+import { CATEGORIES, COLORS } from '@/constants'
 import ProductCard from '@/components/ProductCard'
+import ProductCardSkeleton from '@/components/ProductCardSkeleton'
+
+const PAGE_SIZE = 10
+const FILTERS = ['All', ...CATEGORIES.map((c) => c.name)]
+
+const SORT_OPTIONS = [
+    { key: 'default', label: 'Featured' },
+    { key: 'low', label: 'Price: Low to High' },
+    { key: 'high', label: 'Price: High to Low' },
+] as const
+
+const categoryName = (product: Product) =>
+    typeof product.category === 'string' ? product.category : product.category?.name
 
 export default function Shop() {
+    const params = useLocalSearchParams<{ category?: string }>()
 
-    // in the shop page we get  all our products for our app
-
-    const [products, setProducts] = useState<Product[]>([]) 
     const [loading, setLoading] = useState(true)
-    const [loadingMore, setLoadingMore] = useState(false)
-    const [page, setPage] = useState(1)
-    const [hasMore, setHasMore] = useState(true)
+    const [query, setQuery] = useState('')
+    const [category, setCategory] = useState(
+        params.category && FILTERS.includes(params.category) ? params.category : 'All',
+    )
+    const [sortIndex, setSortIndex] = useState(0)
+    const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
 
+    useEffect(() => {
+        setLoading(false)
+    }, [])
 
-      const fetchProducts = async (pageNumber = 1) => {
-        if(pageNumber === 1){
-            setLoading(true)
-        }else{
-            setLoadingMore(true)
-        }
+    useEffect(() => {
+        setVisibleCount(PAGE_SIZE)
+    }, [query, category, sortIndex])
 
-        try {
-            const start = (pageNumber - 1) *10
-            const end = start + 10
-            const paginatedData = dummyProducts.slice(start, end)
+    const filtered = useMemo(() => {
+        const q = query.trim().toLowerCase()
+        const list = (dummyProducts as Product[]).filter(
+            (p) =>
+                (category === 'All' || categoryName(p) === category) &&
+                (!q || p.name.toLowerCase().includes(q)),
+        )
+        const sort = SORT_OPTIONS[sortIndex].key
+        if (sort === 'low') return [...list].sort((a, b) => a.price - b.price)
+        if (sort === 'high') return [...list].sort((a, b) => b.price - a.price)
+        return list
+    }, [query, category, sortIndex])
 
-            if(pageNumber === 1){
-                setProducts(paginatedData)
-            }else{
-                setProducts(prev => [...prev, ...paginatedData] )
-            }
+    const visible = filtered.slice(0, visibleCount)
 
-            setHasMore(end < dummyProducts.length)
-            setPage(pageNumber)
+    const loadMore = () => {
+        if (visibleCount < filtered.length) setVisibleCount((c) => c + PAGE_SIZE)
+    }
 
-        } catch (error) {
-            console.error("Pagination error:", error)
-        }finally{
-            setLoading(false)
-            setLoadingMore(false)
-        }
-      };
+    return (
+        <SafeAreaView className="flex-1 bg-surface" edges={['top']}>
+            <Header title="Shop" showBack showCart />
 
-      const  loadMore = () => {
-        if(!loadingMore && !loading &&  hasMore )
-            fetchProducts(page + 1)
-      }
+            <View className="bg-white pb-3">
+                {/* search */}
+                <View className="px-4 mt-1">
+                    <View className="flex-row items-center bg-surface rounded-full px-4 h-12 border border-border">
+                        <Ionicons name="search" size={20} color={COLORS.muted} />
+                        <TextInput
+                            value={query}
+                            onChangeText={setQuery}
+                            placeholder="Search products..."
+                            placeholderTextColor={COLORS.muted}
+                            returnKeyType="search"
+                            className="flex-1 ml-3 text-primary text-base"
+                        />
+                        {query.length > 0 && (
+                            <TouchableOpacity
+                                activeOpacity={0.7}
+                                accessibilityRole="button"
+                                accessibilityLabel="Clear search"
+                                hitSlop={8}
+                                onPress={() => setQuery('')}
+                            >
+                                <Ionicons name="close-circle" size={20} color={COLORS.muted} />
+                            </TouchableOpacity>
+                        )}
+                    </View>
+                </View>
 
-      useEffect(()=> {
-        fetchProducts(1)
-      },[])
-
-  return (
-   <SafeAreaView className="flex-1 bg-surface" edges={["top"]}>
-  <Header title="Shop" showBack showCart />
-
-  <View className="px-4 mt-4">
-   {/*the search section*/} 
-    <View className="flex-row items-center bg-white rounded-2xl px-4 py-3 shadow-sm border border-black">
-      
-      <Ionicons 
-        name="search" 
-        size={20} 
-        color="#64748B" 
-      />
-
-      <TextInput
-        placeholder="Search products..."
-        placeholderTextColor="#121111"
-        className="flex-1 ml-3 text-slate-800 text-base"
-      />
- {/*filter section */}
-      <TouchableOpacity className='bg-gray-600 w-12 h-12 rounded-full items-center justify-center'>
-        <Ionicons name='options-outline' size={24} color={COLORS.background} />
-      </TouchableOpacity>
-    </View>
-
-        {loading ? (
-            <View className='flex-1 justify-center items-center'>
-                <ActivityIndicator/>
+                {/* category chips */}
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    className="mt-3 flex-grow-0"
+                    contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}
+                >
+                    {FILTERS.map((name) => {
+                        const selected = name === category
+                        return (
+                            <TouchableOpacity
+                                key={name}
+                                activeOpacity={0.8}
+                                accessibilityRole="button"
+                                accessibilityState={{ selected }}
+                                onPress={() => setCategory(name)}
+                                className={`px-4 h-9 rounded-full items-center justify-center border ${
+                                    selected ? 'bg-primary border-primary' : 'bg-white border-border'
+                                }`}
+                            >
+                                <Text className={`text-sm font-medium ${selected ? 'text-white' : 'text-primary'}`}>
+                                    {name}
+                                </Text>
+                            </TouchableOpacity>
+                        )
+                    })}
+                </ScrollView>
             </View>
-        ):(
 
-            // {/*we are showing all the products from below */}
-            <FlatList data={products} keyExtractor={(item)=>
-                item._id} numColumns={2} contentContainerStyle={{padding:16, paddingBottom:100}}
-                columnWrapperStyle={{justifyContent:'space-between'}} renderItem={({item})=> (
-                    <ProductCard product={item}/>
-                )}
-                
+            {/* result count + sort */}
+            <View className="flex-row items-center justify-between px-4 pt-3 pb-1">
+                <Text className="text-secondary text-sm">
+                    {filtered.length} {filtered.length === 1 ? 'product' : 'products'}
+                </Text>
+                <TouchableOpacity
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityLabel="Change sort order"
+                    hitSlop={8}
+                    className="flex-row items-center"
+                    onPress={() => setSortIndex((i) => (i + 1) % SORT_OPTIONS.length)}
+                >
+                    <Ionicons name="swap-vertical" size={16} color={COLORS.primary} />
+                    <Text className="text-primary text-sm font-medium ml-1">
+                        {SORT_OPTIONS[sortIndex].label}
+                    </Text>
+                </TouchableOpacity>
+            </View>
 
-                onEndReached={loadMore} onEndReachedThreshold={0.5} ListFooterComponent = {
-                    loadingMore ? (
-                        <View className='py-4'>
-                            <ActivityIndicator size={'small'} color={COLORS.primary}/>
+            {loading ? (
+                <View className="flex-row flex-wrap justify-between px-4 pt-3">
+                    {[0, 1, 2, 3].map((i) => (
+                        <ProductCardSkeleton key={i} />
+                    ))}
+                </View>
+            ) : (
+                <FlatList
+                    data={visible}
+                    keyExtractor={(item) => item._id}
+                    numColumns={2}
+                    keyboardShouldPersistTaps="handled"
+                    showsVerticalScrollIndicator={false}
+                    contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24 }}
+                    columnWrapperStyle={{ justifyContent: 'space-between' }}
+                    renderItem={({ item }) => <ProductCard product={item} />}
+                    onEndReached={loadMore}
+                    onEndReachedThreshold={0.5}
+                    ListEmptyComponent={
+                        <View className="items-center justify-center py-20">
+                            <Ionicons name="search-outline" size={40} color={COLORS.muted} />
+                            <Text className="text-primary font-semibold text-lg mt-3">No products found</Text>
+                            <Text className="text-secondary mt-1">Try a different search or category.</Text>
                         </View>
-                    ): null
-                }
-                ListEmptyComponent={
-                    !loading && (
-                        <View className='flex-1 items-center justify-center py-20'>
-                            <Text>No Product Found</Text>
-
-                        </View>
-                    )
-                }
-
-          />
-        )}
-  </View>
-</SafeAreaView>
-  )
+                    }
+                />
+            )}
+        </SafeAreaView>
+    )
 }

@@ -8,11 +8,13 @@ module.exports = {
     extend: {
       colors:{
         primary: "#111111",
-        secondary: '#666666',
+        secondary: '#6B6B6B',
+        muted: '#9A9A9A',
         background: "#FFFFFF",
-        surface: '#F7F7F7',
+        surface: '#F5F5F5',
         accent: '#FF4C3B',
-        border: '#EEEEEE'
+        error: '#E5372A',
+        border: '#E8E8E8'
       }
     },
   },

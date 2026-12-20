@@ -43,7 +43,7 @@ export default function Addresses() {
         setType(item.type);
         setStreet(item.street);
         setCity(item.city);
-        setState(item.state);
+        setState(item.province);
         setZipCode(item.zipCode);
         setCountry(item.country);
         setIsDefault(item.isDefault);
@@ -116,7 +116,7 @@ export default function Addresses() {
                                     </View>
                                 </View>
                                 <Text className="text-secondary leading-5 ml-7">
-                                    {item.street}, {item.city}, {item.state} {item.zipCode}, {item.country}
+                                    {item.street}, {item.city}, {item.province} {item.zipCode}, {item.country}
                                 </Text>
                             </View>
                         ))

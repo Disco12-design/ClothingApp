@@ -6,10 +6,16 @@ import { COLORS } from '@/constants'
 
 export default function CategoryItems({ item, isSelected, onPress }: CategoryItemProps) {
   return (
-    <TouchableOpacity className='mr-4 items-center' onPress={onPress}>
+    <TouchableOpacity
+      activeOpacity={0.8}
+      accessibilityRole='button'
+      accessibilityLabel={item.name}
+      className='mr-4 items-center'
+      onPress={onPress}
+    >
       <View
-        className={`w-14 h-14 rounded-full items-center justify-center mb-2 ${
-          isSelected ? 'bg-primary' : ' #1111111'
+        className={`w-16 h-16 rounded-full items-center justify-center mb-2 ${
+          isSelected ? 'bg-primary' : 'bg-surface'
         }`}
       >
         <Ionicons
@@ -19,7 +25,9 @@ export default function CategoryItems({ item, isSelected, onPress }: CategoryIte
         />
       </View>
 
-      <Text>{item.name}</Text>
+      <Text className={`text-xs ${isSelected ? 'font-bold text-primary' : 'font-medium text-secondary'}`}>
+        {item.name}
+      </Text>
     </TouchableOpacity>
   )
 }

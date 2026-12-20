@@ -1,94 +1,110 @@
-import { View, Text, ScrollView, TouchableOpacity, Image} from "react-native";
-import React, { useEffect } from "react";
+import { Alert, View, Text, ScrollView, TouchableOpacity } from "react-native";
+import { clearSession } from "@/lib/session";
+import React from "react";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Header from "@/components/Header";
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS, PROFILE_MENU } from "@/constants";
-import { useClerk, useUser } from "@clerk/expo";
+
+// Placeholder user data — swap this out for your own auth/user source later
+const user = {
+  firstName: "John",
+  lastName: "Doe",
+  emailAddresses: [{ emailAddress: "john.doe@example.com" }],
+  imageUrl: "https://i.pravatar.cc/150?img=12",
+};
 
 export default function Profile() {
-  const { user, isLoaded } = useUser();
-  const { signOut } = useClerk();
   const router = useRouter();
 
-  const handleLogout = async () => {
-    await signOut();
-    router.replace("/(auth)/sign-in");
+  const handleLogout = () => {
+    Alert.alert("Log out", "Are you sure you want to log out?", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Log out",
+        style: "destructive",
+        onPress: () => {
+          clearSession();
+          router.replace("/welcome");
+        },
+      },
+    ]);
   };
 
-  if (!isLoaded) {
-    return (
-      <SafeAreaView className="flex-1 items-center justify-center">
-        <Text>Loading profile...</Text>
-      </SafeAreaView>
-    );
-  }
-
-    useEffect(() => {
-    if (isLoaded && user) {
-      user.reload();
-    }
-  }, [isLoaded]);
   return (
     <SafeAreaView className="flex-1 bg-surface" edges={["top"]}>
       <Header title="Profile" />
 
-      <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingTop: 16 }}>
+      <ScrollView
+        className="flex-1 px-4"
+        contentContainerStyle={{ paddingTop: 8, paddingBottom: 32 }}
+        showsVerticalScrollIndicator={false}
+      >
         {/* Profile */}
-        <View className="items-center mt-8">
-          <Image
-            source={{ uri: user?.imageUrl }}
-            className="w-20 h-20 border-2 rounded-full"
-          />
+        <View className="items-center mt-6">
+          <View>
+            <Image
+              source={{ uri: user.imageUrl }}
+              style={{ width: 96, height: 96, borderRadius: 48 }}
+              contentFit="cover"
+              transition={200}
+            />
+            <TouchableOpacity
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel="Edit profile photo"
+              className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-primary items-center justify-center border-2 border-surface"
+            >
+              <Ionicons name="pencil" size={14} color={COLORS.background} />
+            </TouchableOpacity>
+          </View>
 
-          <Text className="text-xl font-bold mt-2">
-            {user?.firstName} {user?.lastName}
+          <Text className="text-xl font-bold text-primary mt-3">
+            {user.firstName} {user.lastName}
           </Text>
 
-          <Text className="text-xs font-light mt-2 text-gray-500">
-            {user?.emailAddresses?.[0]?.emailAddress}
+          <Text className="text-sm text-secondary mt-1">
+            {user.emailAddresses[0]?.emailAddress}
           </Text>
         </View>
 
         {/* Menu */}
-        <View className="bg-secondary/40 rounded-xl border mt-5 border-gray-600 p-2 mb-4">
+        <View className="bg-white rounded-2xl border border-border mt-8 px-2">
           {PROFILE_MENU.map((item, index) => (
             <TouchableOpacity
               key={item.id}
-              className={`flex-row items-center p-4 ${
-                index !== PROFILE_MENU.length - 1
-                  ? "border-b border-gray-100"
-                  : ""
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              className={`flex-row items-center p-3 ${
+                index !== PROFILE_MENU.length - 1 ? "border-b border-border" : ""
               }`}
+              onPress={() => router.push(item.route as any)}
             >
-              <View className="w-10 h-10 items-center justify-center">
-                <Ionicons
-                  name={item.icon as any}
-                  size={20}
-                  color={COLORS.background}
-                />
+              <View className="w-10 h-10 rounded-full bg-surface items-center justify-center">
+                <Ionicons name={item.icon as any} size={20} color={COLORS.primary} />
               </View>
 
-              <View className="flex-row items-center justify-between flex-1">
-                <Text>{item.title}</Text>
+              <Text className="flex-1 ml-3 text-base font-medium text-primary">
+                {item.title}
+              </Text>
 
-                <Ionicons
-                  name="chevron-forward"
-                  size={20}
-                  color={COLORS.primary}
-                />
-              </View>
+              <Ionicons name="chevron-forward" size={20} color={COLORS.muted} />
             </TouchableOpacity>
           ))}
-
-          {/* Logout */}
-          <TouchableOpacity onPress={handleLogout} className="items-center mt-2">
-            <Text className="bg-black px-5 py-3 rounded-full text-white font-medium">
-              Logout
-            </Text>
-          </TouchableOpacity>
         </View>
+
+        {/* Logout */}
+        <TouchableOpacity
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          onPress={handleLogout}
+          className="flex-row items-center justify-center h-12 rounded-full border border-error mt-6"
+        >
+          <Ionicons name="log-out-outline" size={20} color={COLORS.error} />
+          <Text className="text-error font-semibold ml-2">Log out</Text>
+        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );

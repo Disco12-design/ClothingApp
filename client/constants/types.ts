@@ -51,7 +51,7 @@ export interface CartItem {
 export type CartItemProps = {
     item: { id: string; product: { name: string; price: number; images: string[] }; quantity: number; size: string };
     onRemove?: () => void;
-    onUpdateQuantity?: (newQty: number) => void;
+    onChangeQuantity?: (delta: number) => void;
 };
 
 export type CategoryItemProps = {
@@ -74,7 +74,7 @@ export interface Address {
     type: "Home" | "Work" | "Other";
     street: string;
     city: string;
-    state: string;
+    province: string;
     zipCode: string;
     country: string;
     isDefault: boolean;
