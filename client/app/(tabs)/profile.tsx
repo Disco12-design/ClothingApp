@@ -1,4 +1,5 @@
-import { View, Text, ScrollView, TouchableOpacity } from "react-native";
+import { Alert, View, Text, ScrollView, TouchableOpacity } from "react-native";
+import { clearSession } from "@/lib/session";
 import React from "react";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
@@ -19,7 +20,17 @@ export default function Profile() {
   const router = useRouter();
 
   const handleLogout = () => {
-    console.log("Logout pressed");
+    Alert.alert("Log out", "Are you sure you want to log out?", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Log out",
+        style: "destructive",
+        onPress: () => {
+          clearSession();
+          router.replace("/welcome");
+        },
+      },
+    ]);
   };
 
   return (

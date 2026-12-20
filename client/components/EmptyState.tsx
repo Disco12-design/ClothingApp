@@ -23,8 +23,12 @@ export default function EmptyState({
       <View className="w-24 h-24 rounded-full bg-white items-center justify-center mb-6">
         <Ionicons name={icon} size={40} color={COLORS.muted} />
       </View>
-      <Text className="text-xl font-bold text-primary text-center">{title}</Text>
-      <Text className="text-secondary text-center leading-5 mt-2">{message}</Text>
+      <Text className="text-xl font-bold text-primary text-center">
+        {title}
+      </Text>
+      <Text className="text-secondary text-center leading-5 mt-2">
+        {message}
+      </Text>
       <TouchableOpacity
         activeOpacity={0.85}
         accessibilityRole="button"

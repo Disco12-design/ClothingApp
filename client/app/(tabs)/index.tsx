@@ -3,9 +3,9 @@ import {
   Text,
   ScrollView,
   Image,
-  Dimensions,
   TouchableOpacity,
   TextInput,
+  useWindowDimensions,
 } from 'react-native'
 import React, { useState, useEffect } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -23,7 +23,7 @@ import ProductCardSkeleton from '@/components/ProductCardSkeleton'
 const SCREEN_PADDING = 16
 
 export default function Home() {
-  const { width } = Dimensions.get('window')
+  const { width } = useWindowDimensions()
   const bannerWidth = width - SCREEN_PADDING * 2
 
   const [activeBannerIndex, setActiveBannerIndex] = useState(0)

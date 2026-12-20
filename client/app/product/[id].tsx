@@ -3,8 +3,8 @@ import {
   Text,
   ActivityIndicator,
   ScrollView,
-  Dimensions,
   TouchableOpacity,
+  useWindowDimensions,
 } from "react-native";
 import React, { useEffect, useState } from "react";
 import { Image } from "expo-image";
@@ -31,7 +31,7 @@ const FLOATING_SHADOW = {
 };
 
 export default function ProductDetails() {
-  const { width } = Dimensions.get("window");
+  const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
 
   const { id } = useLocalSearchParams();

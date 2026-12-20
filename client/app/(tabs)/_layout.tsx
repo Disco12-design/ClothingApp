@@ -1,5 +1,6 @@
 import React from "react";
-import { Tabs } from "expo-router";
+import { Redirect, Tabs } from "expo-router";
+import { hasEnteredApp } from "@/lib/session";
 import { Ionicons } from "@expo/vector-icons";
 import { ColorValue } from "react-native";
 import { COLORS } from "@/constants";
@@ -15,6 +16,10 @@ const tabIcon =
 
 export default function TabLayout() {
   const { itemCount } = useCart();
+
+  if (!hasEnteredApp()) {
+    return <Redirect href="/splash" />;
+  }
 
   return (
     <Tabs
