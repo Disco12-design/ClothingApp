@@ -15,6 +15,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { goBack } from "@/lib/navigation";
 import { COLORS } from "@/constants";
 
 const INK = "#0B0B0C";
@@ -122,7 +123,7 @@ export function AuthLayout({ eyebrow, title, subtitle, children }: AuthLayoutPro
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Go back"
-                  onPress={() => router.back()}
+                  onPress={() => goBack(router)}
                   style={{
                     width: 44,
                     height: 44,

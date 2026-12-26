@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { COLORS } from "@/constants";
 import { useCart } from "@/context/CartContext";
+import { goBack } from "@/lib/navigation";
 
 const ICON_BUTTON = "w-10 h-10 rounded-full bg-surface items-center justify-center";
 
@@ -28,7 +29,7 @@ export default function Header({
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel="Go back"
-            onPress={() => router.back()}
+            onPress={() => goBack(router)}
             className={ICON_BUTTON}
           >
             <Ionicons name="arrow-back" size={22} color={COLORS.primary} />
