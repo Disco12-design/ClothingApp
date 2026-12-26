@@ -10,6 +10,7 @@ import React, { useEffect, useState } from "react";
 import { Image } from "expo-image";
 import * as Haptics from "expo-haptics";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { goBack } from "@/lib/navigation";
 import { Product } from "@/constants/types";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -130,7 +131,7 @@ export default function ProductDetails() {
               accessibilityLabel="Go back"
               className={FLOATING_BUTTON}
               style={FLOATING_SHADOW}
-              onPress={() => router.back()}
+              onPress={() => goBack(router)}
             >
               <Ionicons name="arrow-back" size={22} color={COLORS.primary} />
             </TouchableOpacity>
