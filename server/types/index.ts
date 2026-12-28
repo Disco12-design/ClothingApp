@@ -5,7 +5,7 @@ export interface IAddress extends Document {
     type: "Home" | "Work" | "Other";
     street: string;
     city: string;
-    state: string;
+    province: string;
     zipCode: string;
     country: string;
     isDefault: boolean;
