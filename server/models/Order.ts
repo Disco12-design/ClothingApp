@@ -74,7 +74,7 @@ const orderSchema = new mongoose.Schema<IOrder>({
     },
     orderStatus: {
         type: String,
-        enum: ["placed", "processing", "shipped", "delivered", "canceled"],
+        enum: ["placed", "processing", "shipped", "delivered", "cancelled"],
         default: "placed"
     },
     subtotal: {

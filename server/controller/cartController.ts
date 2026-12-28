@@ -8,7 +8,7 @@ import Product from "../models/Products.js"
 export const getCart = async (req: Request, res: Response) => {
 
     try {
-        let cart = await Cart.findOne({user: req.user._id}).populate("items.products", "name images price stock")
+        let cart = await Cart.findOne({user: req.user._id}).populate("items.product", "name images price stock")
 
         if(!cart){
             cart = await Cart.create({user: req.user._id, items:[]})
@@ -91,14 +91,16 @@ export const updateToCart = async (req: Request, res: Response) => {
         }
 
         if(quantity <= 0){
-            cart.items = cart.items.filter((item)=> item.product.toString()
-            !== productId)
+            cart.items = cart.items.filter((item)=> !(item.product.toString() === productId && item.size === size))
 
         }else{
             const product = await Product.findById(productId)
 
-            if(product! < quantity){
-             return res.status(404).json({success:false, message:"Insufficient stock"})
+            if(!product){
+             return res.status(404).json({success:false, message:"Product not found"})
+            }
+            if(product.stock < quantity){
+             return res.status(400).json({success:false, message:"Insufficient stock"})
             }
             item.quantity = quantity
         }
@@ -163,6 +165,8 @@ export const clearCart = async (req: Request, res: Response) => {
             cart.totalAmount = 0
             await cart.save()
         }
+
+        res.json({success: true, message: "Cart cleared", data: cart})
 
         
     } catch (error:any) {

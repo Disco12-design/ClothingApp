@@ -13,10 +13,10 @@ ProductRouter.get('/', getProducts)
 ProductRouter.get('/:id', getProduct)
 
 // create product admin only
-ProductRouter.post('/', upload.array("images", 5), protect, authorized('admin'), createProduct)
+ProductRouter.post('/', protect, authorized('admin'), upload.array("images", 5), createProduct)
 
 //update product admin only
-ProductRouter.put('/:id', upload.array("images", 5), protect, authorized('admin'), updateProduct)
+ProductRouter.put('/:id', protect, authorized('admin'), upload.array("images", 5), updateProduct)
 
 // delete product admin only
 ProductRouter.delete('/:id', protect, authorized('admin'), deleteProduct)

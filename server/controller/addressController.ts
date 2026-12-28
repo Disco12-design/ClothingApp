@@ -63,7 +63,7 @@ export  const updateAddresses = async (req:Request, res:Response) => {
 
        addressItem = await Address.findByIdAndUpdate(req.params.id, {type, street, city, province,
         zipCode, country, isDefault: isDefault || false
-       })
+       }, { new: true, runValidators: true })
 
        res.json({success: true, data: addressItem})
    
