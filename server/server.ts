@@ -7,6 +7,7 @@ import {clerkMiddleware} from '@clerk/express'
 import { clerkWebhook } from "./controller/webhooks.js";
 import ProductRouter from "./routes/productRoutes.js";
 import CartRouter from "./routes/cartRoutes.js";
+import OrderRouter from "./routes/OrderRoutes.js";
 // import makeAdmin from "./scripts/makeAdmin.js";
 
 const app = express();
@@ -29,6 +30,7 @@ app.get('/', (req: Request, res: Response) => {
 
 app.use("/api/products", ProductRouter)
 app.use("/api/cart", CartRouter)
+app.use("/api/orders", OrderRouter)
 
 // await makeAdmin()
 
