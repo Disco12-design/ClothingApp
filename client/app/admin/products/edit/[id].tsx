@@ -5,7 +5,8 @@ import Toast from 'react-native-toast-message';
 import { COLORS, CATEGORIES } from "@/constants";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
-import { dummyProducts } from "@/assets/assets";
+import adminApi from "@/lib/adminApi";
+import { AxiosError } from "axios";
 
 export default function EditProduct() {
     const { id } = useLocalSearchParams();
@@ -31,7 +32,8 @@ export default function EditProduct() {
     useEffect(() => {
         const fetchProduct = async () => {
             try {
-                const product: any = dummyProducts.find((p) => p._id === id);
+                const response = await adminApi.get(`/products/${id}`);
+                const product = response.data.data;
                 setName(product.name);
                 setDescription(product.description || "");
                 setPrice(product.price.toString());
@@ -89,12 +91,19 @@ export default function EditProduct() {
     };
 
     const handleSubmit = async () => {
-        if (!name || !price || sizes.length < 1) {
+        if (!name.trim() || !description.trim() || !price || !category || !sizes.trim() || existingImages.length + newImages.length === 0) {
             Toast.show({
                 type: 'error',
                 text1: 'Missing Fields',
                 text2: 'Please fill in all required fields'
             });
+            return;
+        }
+
+        const numericPrice = Number(price);
+        const numericStock = Number(stock || 0);
+        if (!Number.isFinite(numericPrice) || numericPrice < 0 || !Number.isFinite(numericStock) || numericStock < 0) {
+            Toast.show({ type: "error", text1: "Invalid price or stock", text2: "Enter valid non-negative numbers." });
             return;
         }
 
@@ -104,16 +113,13 @@ export default function EditProduct() {
 
             formData.append("name", name);
             formData.append("description", description);
-            formData.append("price", price);
-            formData.append("stock", stock);
+            formData.append("price", String(numericPrice));
+            formData.append("stock", String(numericStock));
             formData.append("category", category);
             formData.append("isFeatured", String(isFeatured));
-            formData.append("sizes", sizes);
+            formData.append("sizes", JSON.stringify(sizes.split(",").map((size) => size.trim()).filter(Boolean)));
 
-            // Append existing images
-            existingImages.forEach((img) => {
-                formData.append("existingImages", img);
-            });
+            formData.append("existingImages", JSON.stringify(existingImages));
 
             // Append new images
             for (const [i, uri] of newImages.entries()) {
@@ -125,13 +131,17 @@ export default function EditProduct() {
                     formData.append("images", { uri, name: filename, type: "image/jpeg" } as any);
                 }
             }
+            await adminApi.put(`/products/${id}`, formData);
+            Toast.show({ type: "success", text1: "Product updated" });
             router.back();
-        } catch (error: any) {
-            console.error("Failed to update product:", error);
+        } catch (error) {
+            const message = error instanceof AxiosError
+                ? error.response?.data?.message || error.message
+                : "Something went wrong while updating the product.";
             Toast.show({
                 type: 'error',
                 text1: 'Failed to Update Product',
-                text2: error.response?.data?.message || "Something went wrong"
+                text2: message
             });
         } finally {
             setSubmitting(false);

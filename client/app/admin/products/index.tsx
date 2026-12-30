@@ -1,9 +1,10 @@
 import { useRouter } from "expo-router";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useState } from "react";
+import { useFocusEffect } from "expo-router";
 import { ScrollView, Text, TouchableOpacity, View, ActivityIndicator, RefreshControl, Image, Alert } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "@/constants";
-import { dummyProducts } from "@/assets/assets";
+import adminApi from "@/lib/adminApi";
 
 export default function AdminProducts() {
     const router = useRouter();
@@ -12,14 +13,20 @@ export default function AdminProducts() {
     const [products, setProducts] = useState([]);
 
     const fetchProducts = async () => {
-        setProducts(dummyProducts as any);
-        setLoading(false);
-        setRefreshing(false);
+        try {
+            const response = await adminApi.get("/products");
+            setProducts(response.data.data);
+        } catch (error: any) {
+            Alert.alert("Could not load products", error.response?.data?.message || error.message || "Check the server connection and admin token.");
+        } finally {
+            setLoading(false);
+            setRefreshing(false);
+        }
     };
 
-    useEffect(() => {
+    useFocusEffect(useCallback(() => {
         fetchProducts();
-    }, []);
+    }, []));
 
     const onRefresh = () => {
         setRefreshing(true);
@@ -27,7 +34,12 @@ export default function AdminProducts() {
     };
 
     const performDelete = async (id: string) => {
-        setProducts(products.filter((product: any) => product._id !== id) as any);
+        try {
+            await adminApi.delete(`/products/${id}`);
+            setProducts((current: any) => current.filter((product: any) => product._id !== id));
+        } catch (error: any) {
+            Alert.alert("Could not delete product", error.response?.data?.message || error.message || "Check the server connection and admin token.");
+        }
     };
 
     const deleteProduct = async (id: string) => {
@@ -71,8 +83,22 @@ export default function AdminProducts() {
                 refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
             >
                 {products.length === 0 ? (
-                    <View className="flex-1 justify-center items-center mt-20">
-                        <Text className="text-secondary">No products found</Text>
+                    <View className="flex-1 justify-center items-center mt-20 px-6">
+                        <View className="w-16 h-16 rounded-full bg-white items-center justify-center mb-4">
+                            <Ionicons name="cube-outline" size={28} color={COLORS.muted} />
+                        </View>
+                        <Text className="text-primary text-lg font-semibold">No products yet</Text>
+                        <Text className="text-secondary text-center mt-2 mb-5">
+                            Add your first product to see it here.
+                        </Text>
+                        <TouchableOpacity
+                            accessibilityRole="button"
+                            onPress={() => router.push("/admin/products/add" as any)}
+                            className="bg-primary px-6 py-3 rounded-full flex-row items-center"
+                        >
+                            <Ionicons name="add" size={20} color="white" />
+                            <Text className="text-white font-semibold ml-2">Add your first product</Text>
+                        </TouchableOpacity>
                     </View>
                 ) : (
                     products.map((product: any) => (
@@ -87,13 +113,13 @@ export default function AdminProducts() {
                                 <Text className="font-bold text-primary text-base" numberOfLines={1}>{product.name}</Text>
                                 <Text className="text-secondary text-xs mb-1" numberOfLines={1}>Category : {product.category || 'Others'}</Text>
                                 <Text className="text-secondary text-xs mb-1" numberOfLines={1}>Stock : {product.stock}</Text>
-                                <Text className="text-secondary text-xs mb-1" numberOfLines={1}>Sizes : {product.sizes.join(", ")}</Text>
+                                <Text className="text-secondary text-xs mb-1" numberOfLines={1}>Sizes : {(product.sizes || []).join(", ")}</Text>
                                 <Text className="text-primary font-bold">${product.price.toFixed(2)}</Text>
                             </View>
 
                             <View className="flex-row items-center">
                                 <TouchableOpacity
-                                    onPress={() => router.push(`/admin/products/edit/${product._id}`)}
+                                    onPress={() => router.push(`/admin/products/edit/${product._id}` as any)}
                                     className="p-2 bg-slate-50 rounded-full mr-2"
                                 >
                                     <Ionicons name="create-outline" size={18} color="#333333" />

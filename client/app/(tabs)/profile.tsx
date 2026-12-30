@@ -99,7 +99,7 @@ export default function Profile() {
         <TouchableOpacity
           activeOpacity={0.8}
           accessibilityRole="button"
-          onPress={() => router.push("/admin")}
+          onPress={() => router.push("/admin" as any)}
           className="flex-row items-center h-12 px-4 rounded-full border border-border mt-5"
         >
           <Ionicons name="shield-checkmark-outline" size={20} color={COLORS.primary} />

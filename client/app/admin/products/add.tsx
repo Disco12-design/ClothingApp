@@ -5,8 +5,12 @@ import { COLORS } from "@/constants";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { CATEGORIES } from "@/constants";
+import adminApi from "@/lib/adminApi";
+import { AxiosError } from "axios";
+import { useRouter } from "expo-router";
 
 export default function AddProduct() {
+    const router = useRouter();
 
     const [submitting, setSubmitting] = useState(false);
     const [modalVisible, setModalVisible] = useState(false);
@@ -38,13 +42,53 @@ export default function AddProduct() {
 
     // Add Product
     const handleSubmit = async () => {
-        if (!name || !price || !category || sizes.length < 1) {
+        if (!name.trim() || !description.trim() || !price || !category || !sizes.trim() || images.length === 0) {
             Toast.show({
                 type: 'error',
                 text1: 'Missing Fields',
-                text2: 'Please fill in all required fields'
+                text2: 'Add the product details and at least one image.'
             });
             return;
+        }
+
+        const numericPrice = Number(price);
+        const numericStock = Number(stock || 0);
+        if (!Number.isFinite(numericPrice) || numericPrice < 0 || !Number.isFinite(numericStock) || numericStock < 0) {
+            Toast.show({ type: "error", text1: "Invalid price or stock", text2: "Enter valid non-negative numbers." });
+            return;
+        }
+
+        try {
+            setSubmitting(true);
+            const formData = new FormData();
+            formData.append("name", name.trim());
+            formData.append("description", description.trim());
+            formData.append("price", String(numericPrice));
+            formData.append("stock", String(numericStock));
+            formData.append("category", category);
+            formData.append("isFeatured", String(isFeatured));
+            formData.append("sizes", JSON.stringify(sizes.split(",").map((size) => size.trim()).filter(Boolean)));
+
+            for (const [index, uri] of images.entries()) {
+                const filename = `product-image-${index}.jpg`;
+                if (Platform.OS === "web") {
+                    const blob = await (await fetch(uri)).blob();
+                    formData.append("images", new File([blob], filename, { type: blob.type || "image/jpeg" }));
+                } else {
+                    formData.append("images", { uri, name: filename, type: "image/jpeg" } as any);
+                }
+            }
+
+            await adminApi.post("/products", formData);
+            Toast.show({ type: "success", text1: "Product added" });
+            router.back();
+        } catch (error) {
+            const message = error instanceof AxiosError
+                ? error.response?.data?.message || error.message
+                : "Something went wrong while creating the product.";
+            Toast.show({ type: "error", text1: "Could not add product", text2: message });
+        } finally {
+            setSubmitting(false);
         }
     };
 

@@ -40,9 +40,11 @@ async function startServer() {
     await connectDB();
 
     if (developmentAdminConfig) console.warn("Development admin mode is enabled. Use test data and a trusted network.");
-    app.listen(port, developmentAdminConfig?.host, () => {
+    const onListening = () => {
         console.log(`Server is running at http://localhost:${port}`);
-    });
+    };
+    if (developmentAdminConfig) app.listen(port, developmentAdminConfig.host, onListening);
+    else app.listen(port, onListening);
 }
 
 startServer().catch((error: unknown) => {
