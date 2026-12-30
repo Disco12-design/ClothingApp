@@ -1,6 +1,6 @@
 
 import express  from "express";
-import { authorized, protect } from "../middleware/auth.js";
+import { adminOnly, protect } from "../middleware/auth.js";
 import { createOrder, getAllOrders, getOrder, getOrders, updateOrder } from "../controller/OrderController.js";
 
 const OrderRouter = express.Router()
@@ -15,9 +15,9 @@ OrderRouter.get('/:id', protect, getOrder)
 OrderRouter.post('/', protect, createOrder)
 
 //Update orders status (Admin only)
-OrderRouter.put('/:id/status', protect, authorized("admin"), updateOrder)
+OrderRouter.put('/:id/status', adminOnly, updateOrder)
 
 //Get all orders (Admin only)
-OrderRouter.get('/admin/all', protect, authorized("admin"), getAllOrders)
+OrderRouter.get('/admin/all', adminOnly, getAllOrders)
 
 export default  OrderRouter

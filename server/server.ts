@@ -10,6 +10,7 @@ import CartRouter from "./routes/cartRoutes.js";
 import OrderRouter from "./routes/OrderRoutes.js";
 import AddressRouter from "./routes/addressRoutes.js";
 import AdminRouter from "./routes/adminRoutes.js";
+import { developmentAdminConfig } from "./config/developmentAdmin.js";
 // import makeAdmin from "./scripts/makeAdmin.js";
 
 const app = express();
@@ -18,9 +19,10 @@ const app = express();
 app.use(cors())
 app.post('/api/clerk', express.raw({type:"application/json"}), clerkWebhook)
 app.use(express.json());
-app.use(clerkMiddleware())
+if (!developmentAdminConfig) app.use(clerkMiddleware())
 
-const port = process.env.PORT || 3000;
+const port = Number(process.env.PORT || 3000);
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("PORT must be a valid TCP port.");
 
 app.get('/', (req: Request, res: Response) => {
     res.send('Server is Live!');
@@ -37,7 +39,8 @@ app.use("/api/admin", AdminRouter)
 async function startServer() {
     await connectDB();
 
-    app.listen(port, () => {
+    if (developmentAdminConfig) console.warn("Development admin mode is enabled. Use test data and a trusted network.");
+    app.listen(port, developmentAdminConfig?.host, () => {
         console.log(`Server is running at http://localhost:${port}`);
     });
 }

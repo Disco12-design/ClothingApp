@@ -2,6 +2,7 @@
 import axios from 'axios'
 import { Platform } from 'react-native'
 
+
 const LOCAL_API_URL = Platform.select({
     android:'http://10.0.2.2:3000/api',
     ios:'http://10.0.0.109:3000/api',
@@ -9,6 +10,3 @@ const LOCAL_API_URL = Platform.select({
 
 })
 
-const api = axios.create({baseURL: LOCAL_API_URL})
-
-export default api

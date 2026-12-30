@@ -8,11 +8,10 @@ import Header from "@/components/Header";
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS, PROFILE_MENU } from "@/constants";
 
-// Placeholder user data — swap this out for your own auth/user source later
 const user = {
-  firstName: "John",
-  lastName: "Doe",
-  emailAddresses: [{ emailAddress: "john.doe@example.com" }],
+  firstName: "Guest",
+  lastName: "",
+  emailAddresses: [{ emailAddress: "Not signed in" }],
   imageUrl: "https://i.pravatar.cc/150?img=12",
 };
 
@@ -46,7 +45,7 @@ export default function Profile() {
         <View className="items-center mt-6">
           <View>
             <Image
-              source={{ uri: user.imageUrl }}
+              source={{ uri: user?.imageUrl || "https://i.pravatar.cc/150?img=12" }}
               style={{ width: 96, height: 96, borderRadius: 48 }}
               contentFit="cover"
               transition={200}
@@ -62,11 +61,13 @@ export default function Profile() {
           </View>
 
           <Text className="text-xl font-bold text-primary mt-3">
-            {user.firstName} {user.lastName}
+            {user?.firstName || user?.lastName
+              ? `${user?.firstName ?? ""} ${user?.lastName ?? ""}`.trim()
+              : "Guest"}
           </Text>
 
           <Text className="text-sm text-secondary mt-1">
-            {user.emailAddresses[0]?.emailAddress}
+            {user?.emailAddresses?.[0]?.emailAddress || "Not signed in"}
           </Text>
         </View>
 

@@ -1,6 +1,8 @@
 import { Pressable, Text, View } from "react-native";
-import React from "react";
+import React, { useState } from "react";
 import { useRouter } from "expo-router";
+import { useSignIn } from "@clerk/expo";
+import Toast from "react-native-toast-message";
 import { COLORS } from "@/constants";
 import { markEnteredApp } from "@/lib/session";
 import {
@@ -13,10 +15,58 @@ import {
 
 export default function Login() {
   const router = useRouter();
+  const { signIn, fetchStatus } = useSignIn();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
-  const enter = () => {
-    markEnteredApp();
-    router.replace("/(tabs)");
+  const enter = async () => {
+    if (!email.trim() || !password) {
+      Toast.show({
+        type: "error",
+        text1: "Missing fields",
+        text2: "Please enter your email and password",
+      });
+      return;
+    }
+
+    if (fetchStatus === "fetching") return;
+
+    try {
+      const { error } = await signIn.password({
+        emailAddress: email.trim(),
+        password,
+      });
+
+      if (error) {
+        Toast.show({
+          type: "error",
+          text1: "Login failed",
+          text2: error.longMessage || error.message || "Invalid credentials",
+        });
+        return;
+      }
+
+      if (signIn.status === "complete") {
+        await signIn.finalize({
+          navigate: () => {
+            markEnteredApp();
+            router.replace("/(tabs)");
+          },
+        });
+      } else {
+        Toast.show({
+          type: "info",
+          text1: "Additional verification required",
+          text2: `Sign-in status: ${signIn.status}`,
+        });
+      }
+    } catch (err: any) {
+      Toast.show({
+        type: "error",
+        text1: "Login failed",
+        text2: err?.errors?.[0]?.longMessage || err?.message || "Something went wrong",
+      });
+    }
   };
 
   return (
@@ -31,6 +81,8 @@ export default function Login() {
         placeholder="you@example.com"
         keyboardType="email-address"
         textContentType="emailAddress"
+        value={email}
+        onChangeText={setEmail}
       />
       <AuthField
         label="Password"
@@ -38,6 +90,8 @@ export default function Login() {
         placeholder="Enter your password"
         secure
         textContentType="password"
+        value={password}
+        onChangeText={setPassword}
       />
 
       <View style={{ alignItems: "flex-end", marginBottom: 12 }}>
@@ -48,7 +102,10 @@ export default function Login() {
         </Pressable>
       </View>
 
-      <PrimaryButton label="Log in" onPress={enter} />
+      <PrimaryButton
+        label={fetchStatus === "fetching" ? "Logging in..." : "Log in"}
+        onPress={enter}
+      />
 
       <Divider label="OR CONTINUE WITH" />
       <SocialRow />
