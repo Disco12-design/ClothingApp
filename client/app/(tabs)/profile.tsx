@@ -96,6 +96,17 @@ export default function Profile() {
           ))}
         </View>
 
+        <TouchableOpacity
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          onPress={() => router.push("/admin")}
+          className="flex-row items-center h-12 px-4 rounded-full border border-border mt-5"
+        >
+          <Ionicons name="shield-checkmark-outline" size={20} color={COLORS.primary} />
+          <Text className="flex-1 ml-3 text-primary font-semibold">Admin sign in</Text>
+          <Ionicons name="chevron-forward" size={20} color={COLORS.muted} />
+        </TouchableOpacity>
+
         {/* Logout */}
         <TouchableOpacity
           activeOpacity={0.8}
