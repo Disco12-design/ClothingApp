@@ -257,7 +257,8 @@ export const deleteProduct = async (req: Request, res: Response) => {
         }
 
        if(product.images && product.images.length > 0){
-        const deletePromises = product.images.map(()=>{
+        const deletePromises = product.images.map((imageUrl)=>{
+            const publicIdMatch = imageUrl.match(/\/v\d+\/(.+)\.[a-z]+$/i)
             const publicId = publicIdMatch ? publicIdMatch[1] : null
 
             if(publicId){

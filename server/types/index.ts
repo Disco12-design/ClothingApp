@@ -5,7 +5,7 @@ export interface IAddress extends Document {
     type: "Home" | "Work" | "Other";
     street: string;
     city: string;
-    state: string;
+    province: string;
     zipCode: string;
     country: string;
     isDefault: boolean;
@@ -43,11 +43,11 @@ export interface IOrder extends Document {
     shippingAddress: {
         street: string;
         city: string;
-        state: string;
+        province: string;
         zipCode: string;
         country: string;
     };
-    paymentMethod: "cash" | "stripe";
+    paymentMethod: "cash" | "Paystack";
     paymentStatus: "pending" | "paid" | "failed" | "refunded";
     paymentIntentId?: string;
     orderStatus: "placed" | "processing" | "shipped" | "delivered" | "cancelled";

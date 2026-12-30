@@ -10,7 +10,7 @@ export  const getOrders = async (req:Request, res:Response) => {
     try {
 
         const query = {user: req.user._id}
-        const orders = await Order.find(query).populate("items.product", "name imaged").
+        const orders = await Order.find(query).populate("items.product", "name images").
         sort("-createdAt")
 
         res.json({
@@ -33,10 +33,8 @@ export  const getOrder = async (req:Request, res:Response) => {
         }
 
         if(order.user.toString() !== req.user._id.toString() && req.user.role !== "admin"){
-            return res.status(500).json({ success: false, message:"Not authorized"})
+            return res.status(403).json({ success: false, message:"Not authorized"})
         }
-
-         res.json({ success: true, data:order})
 
         res.json({success:true, data:order})
     } catch (error: any) {
@@ -50,10 +48,10 @@ export  const createOrder = async (req:Request, res:Response) => {
     try{
 
         const {shippingAddress, notes} = req.body
-        const cart = await Cart.findById({user:req.user._id}).populate("items.product")
+        const cart = await Cart.findOne({user:req.user._id}).populate("items.product")
 
         if(!cart || cart.items.length === 0){
-         return res.status(500).json({ success: false, message: "Cart is empty" })
+         return res.status(400).json({ success: false, message: "Cart is empty" })
 
         }
 
@@ -92,9 +90,78 @@ export  const createOrder = async (req:Request, res:Response) => {
             user:req.user._id,
             items:orderItems,
             shippingAddress,
-            paymentMethod: req.body.paymentMethod || "cash"
+            paymentMethod: req.body.paymentMethod || "cash",
+            paymentStatus: "pending",
+            subtotal,
+            shippingCost,
+            tax,
+            totalAmount,
+            notes,
+            paymentIntentId: req.body.paymentIntentId,
+            orderNumber: "ORD-" + Date.now()
         })
+
+        if(req.body.paymentMethod !=="Paystack"){
+
+            cart.items = []
+            cart.totalAmount = 0
+            await cart.save()
+        }
+
+        res.status(201).json({success:true, data: order})
   
+    } catch (error: any) {
+        res.status(500).json({ success: false, message: error.message })
+    }
+}
+
+//Update order status
+//POST /api/orders
+export const updateOrder = async (req: Request, res: Response) => {
+    try {
+
+        const {orderStatus, paymentStatus} = req.body
+        const order = await Order.findById(req.params.id)
+
+        if(!order){
+            return res.status(404).json({success:false, message:"Order not found"})
+        }
+
+        if(orderStatus) order.orderStatus = orderStatus
+        if(paymentStatus) order.paymentStatus = paymentStatus
+        if(orderStatus === "delivered") order.deliveredAt = new Date()
+
+        await order.save()
+        res.json({success:true, data: order})
+        
+    } catch (error:any) {
+        res.status(500).json({ success: false, message: error.message })
+        
+    }
+}
+
+//Get all orders
+// GET /api/orders/admin/all
+export  const getAllOrders = async (req:Request, res:Response) => {
+    try {
+
+        const {page = 1, limit = 20, status } = req.query
+        const query : any = {}
+        if(status) query.orderStatus = status
+        const total = await Order.countDocuments(query)
+
+        const orders = await Order.find(query).populate("user", "name email").populate("items.product", "name").
+        sort("-createdAt").
+        skip((Number(page)-1) * Number(limit)).
+        limit(Number(limit))
+
+        res.json({
+            success:true,
+            data:orders,
+            pagination: {total, page: Number(page), pages: Math.ceil(total /Number(limit))}
+        })
+        
+   
     } catch (error: any) {
         res.status(500).json({ success: false, message: error.message })
     }

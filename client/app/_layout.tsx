@@ -6,11 +6,9 @@ import { WishlistProvider } from "@/context/WishlistContext";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Toast from "react-native-toast-message";
 
-
 export default function RootLayout() {
   return (
-   
-      <GestureHandlerRootView style={{ flex: 1 }}>
+        <GestureHandlerRootView style={{ flex: 1 }}>
         <CartProvider>
           <WishlistProvider>
             <Stack screenOptions={{ headerShown: false }} />
@@ -18,6 +16,5 @@ export default function RootLayout() {
           </WishlistProvider>
         </CartProvider>
       </GestureHandlerRootView>
-    
-  );
+      );
 }
