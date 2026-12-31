@@ -23,6 +23,17 @@ export  const addAddresses = async (req:Request, res:Response) => {
     try {
 
        const {type, street, city, province, zipCode, country, isDefault} = req.body
+       const requiredFields = { type, street, city, province, zipCode, country }
+       const missingFields = Object.entries(requiredFields)
+        .filter(([, value]) => typeof value !== "string" || !value.trim())
+        .map(([field]) => field)
+
+       if (missingFields.length > 0) {
+        return res.status(400).json({
+            success: false,
+            message: `Missing required address fields: ${missingFields.join(", ")}`
+        })
+       }
 
        if(isDefault){
         await Address.updateMany({user: req.user._id}, {isDefault:false})

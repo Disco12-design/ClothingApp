@@ -1,10 +1,13 @@
 import { View,Text,ActivityIndicator,ScrollView,TouchableOpacity,} from "react-native";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useState } from "react";
+import { useFocusEffect } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useCart } from "@/context/CartContext";
 import { useRouter } from "expo-router";
 import { Address } from "@/constants/types";
-import { dummyAddress } from "@/assets/assets";
+import axios from "axios";
+import { API_URL } from "@/constants/api";
+import { getApiAuthHeaders } from "@/lib/api";
 import Toast from "react-native-toast-message";
 import { COLORS } from "@/constants";
 import Header from "@/components/Header";
@@ -19,15 +22,28 @@ export default function Checkout() {
   const total = cartTotal + shipping;
 
   const fetchAddress = async () => {
-    const addressList = dummyAddress;
-
-    if (addressList.length > 0) {
-      // find default address
-      const def = addressList.find((a: any) => a.isDefault) || addressList[0];
-      setSelectedAddress(def as Address);
+    try {
+      const response = await axios.get(`${API_URL}/addresses`, {
+        headers: getApiAuthHeaders(),
+      });
+      const addressList: Address[] = response.data.data;
+      setSelectedAddress(addressList.find((address) => address.isDefault) || addressList[0] || null);
+    } catch (error: any) {
+      Toast.show({
+        type: "error",
+        text1: "Could not load shipping address",
+        text2: error.response?.data?.message || error.message || "Check your connection and sign-in.",
+      });
+      setSelectedAddress(null);
+    } finally {
+      setPageLoading(false);
     }
-    setPageLoading(false);
   };
+
+  useFocusEffect(useCallback(() => {
+    setPageLoading(true);
+    void fetchAddress();
+  }, []));
 
   const handlePlaceOrder = () => {
     Toast.show({
@@ -36,10 +52,6 @@ export default function Checkout() {
       text2: "Order placement isn't connected yet. No order was placed.",
     });
   };
-
-  useEffect(() => {
-    fetchAddress();
-  }, []);
 
   if (pageLoading) {
     return (

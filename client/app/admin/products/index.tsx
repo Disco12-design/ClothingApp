@@ -1,10 +1,11 @@
 import { useRouter } from "expo-router";
 import React, { useCallback, useState } from "react";
 import { useFocusEffect } from "expo-router";
-import { ScrollView, Text, TouchableOpacity, View, ActivityIndicator, RefreshControl, Image, Alert } from "react-native";
+import { ScrollView, Text, TouchableOpacity, View, ActivityIndicator, RefreshControl, Image, Alert, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "@/constants";
 import adminApi from "@/lib/adminApi";
+import Toast from "react-native-toast-message";
 
 export default function AdminProducts() {
     const router = useRouter();
@@ -17,7 +18,11 @@ export default function AdminProducts() {
             const response = await adminApi.get("/products");
             setProducts(response.data.data);
         } catch (error: any) {
-            Alert.alert("Could not load products", error.response?.data?.message || error.message || "Check the server connection and admin token.");
+            Toast.show({
+                type: "error",
+                text1: "Could not load products",
+                text2: error.response?.data?.message || error.message || "Check the server connection and admin token.",
+            });
         } finally {
             setLoading(false);
             setRefreshing(false);
@@ -37,12 +42,24 @@ export default function AdminProducts() {
         try {
             await adminApi.delete(`/products/${id}`);
             setProducts((current: any) => current.filter((product: any) => product._id !== id));
+            Toast.show({ type: "success", text1: "Product deleted" });
         } catch (error: any) {
-            Alert.alert("Could not delete product", error.response?.data?.message || error.message || "Check the server connection and admin token.");
+            Toast.show({
+                type: "error",
+                text1: "Could not delete product",
+                text2: error.response?.data?.message || error.message || "Check the server connection and admin token.",
+            });
         }
     };
 
     const deleteProduct = async (id: string) => {
+        if (Platform.OS === "web") {
+            if (globalThis.confirm("Are you sure you want to delete this product?")) {
+                void performDelete(id);
+            }
+            return;
+        }
+
         Alert.alert(
             "Delete Product",
             "Are you sure you want to delete this product?",

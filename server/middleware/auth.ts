@@ -8,6 +8,30 @@ export const protect = async (
   next: NextFunction,
 ) => {
   try {
+    if (developmentAdminConfig && matchesDevelopmentAdmin(
+      developmentAdminConfig,
+      req.get("X-Development-Admin-Token"),
+      req.socket.remoteAddress,
+    )) {
+      const user = await User.findOneAndUpdate(
+        { clerkId: "development-api-test-user" },
+        {
+          $setOnInsert: {
+            clerkId: "development-api-test-user",
+            name: "Development API Test User",
+            email: "development-api-test-user@local.invalid",
+            role: "user",
+          },
+        },
+        { upsert: true, new: true, setDefaultsOnInsert: true },
+      );
+      if (!user) {
+        return res.status(500).json({ success: false, message: "Could not create development test user." });
+      }
+      req.user = user;
+      return next();
+    }
+
     const { userId } = await req.auth();
 
     if (!userId) {

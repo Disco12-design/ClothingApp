@@ -19,7 +19,7 @@ const app = express();
 app.use(cors())
 app.post('/api/clerk', express.raw({type:"application/json"}), clerkWebhook)
 app.use(express.json());
-if (!developmentAdminConfig) app.use(clerkMiddleware())
+app.use(clerkMiddleware())
 
 const port = Number(process.env.PORT || 3000);
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("PORT must be a valid TCP port.");

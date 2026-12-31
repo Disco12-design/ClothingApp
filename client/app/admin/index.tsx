@@ -1,8 +1,10 @@
 import { useRouter } from "expo-router";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useState } from "react";
 import { ScrollView, Text, View, ActivityIndicator, RefreshControl } from "react-native";
+import { useFocusEffect } from "expo-router";
 import { COLORS, getStatusColor } from "@/constants";
-import { dummyAdminStats } from "@/assets/assets";
+import adminApi from "@/lib/adminApi";
+import Toast from "react-native-toast-message";
 
 export default function AdminDashboard() {
     const router = useRouter();
@@ -17,14 +19,27 @@ export default function AdminDashboard() {
     });
 
     const fetchStats = async () => {
-        setStats(dummyAdminStats as any);
-        setLoading(false);
-        setRefreshing(false);
+        try {
+            const response = await adminApi.get("/products", { params: { page: 1, limit: 1 } });
+            setStats((current) => ({
+                ...current,
+                totalProducts: response.data.pagination.total,
+            }));
+        } catch (error: any) {
+            Toast.show({
+                type: "error",
+                text1: "Could not load product count",
+                text2: error.response?.data?.message || error.message || "Check the server connection.",
+            });
+        } finally {
+            setLoading(false);
+            setRefreshing(false);
+        }
     };
 
-    useEffect(() => {
+    useFocusEffect(useCallback(() => {
         fetchStats();
-    }, []);
+    }, []));
 
     const onRefresh = () => {
         setRefreshing(true);

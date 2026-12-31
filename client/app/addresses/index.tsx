@@ -1,11 +1,15 @@
 import { Ionicons } from "@expo/vector-icons";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useState } from "react";
+import { useFocusEffect } from "expo-router";
 import { ScrollView, Text, TouchableOpacity, View, Modal, TextInput, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Header from "@/components/Header";
 import { COLORS } from "@/constants";
 import type { Address } from "@/constants/types";
-import { dummyAddress } from "@/assets/assets";
+import axios from "axios";
+import { API_URL } from "@/constants/api";
+import { getApiAuthHeaders } from "@/lib/api";
+import Toast from "react-native-toast-message";
 
 export default function Addresses() {
     const [addresses, setAddresses] = useState<Address[]>([]);
@@ -16,7 +20,7 @@ export default function Addresses() {
     const [type, setType] = useState("Home");
     const [street, setStreet] = useState("");
     const [city, setCity] = useState("");
-    const [state, setState] = useState("");
+    const [province, setProvince] = useState("");
     const [zipCode, setZipCode] = useState("");
     const [country, setCountry] = useState("");
     const [isDefault, setIsDefault] = useState(false);
@@ -26,16 +30,27 @@ export default function Addresses() {
     const [isEditing, setIsEditing] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);
 
-   
-
     const fetchAddresses = async () => {
-        setAddresses(dummyAddress as any []);
-        setLoading(false);
+        try {
+            const response = await axios.get(`${API_URL}/addresses`, {
+                headers: getApiAuthHeaders(),
+            });
+            setAddresses(response.data.data);
+        } catch (error: any) {
+            Toast.show({
+                type: "error",
+                text1: "Could not load addresses",
+                text2: error.response?.data?.message || error.message || "Check your connection and sign-in.",
+            });
+        } finally {
+            setLoading(false);
+        }
     };
 
-     useEffect(() => {
-        fetchAddresses();
-    }, []);
+    useFocusEffect(useCallback(() => {
+        setLoading(true);
+        void fetchAddresses();
+    }, []));
 
     const handleEditSearch = (item: Address) => {
         setIsEditing(true);
@@ -43,7 +58,7 @@ export default function Addresses() {
         setType(item.type);
         setStreet(item.street);
         setCity(item.city);
-        setState(item.province);
+        setProvince(item.province);
         setZipCode(item.zipCode);
         setCountry(item.country);
         setIsDefault(item.isDefault);
@@ -51,19 +66,58 @@ export default function Addresses() {
     };
 
     const handleSaveAddress = async () => {
-        setModalVisible(false);
-        resetForm();
-        fetchAddresses();
+        if (![street, city, province, zipCode, country].every((value) => value.trim())) {
+            Toast.show({ type: "error", text1: "Complete all address fields" });
+            return;
+        }
+
+        setSubmitting(true);
+        try {
+            const payload = {
+                type, street: street.trim(), city: city.trim(), province: province.trim(),
+                zipCode: zipCode.trim(), country: country.trim(), isDefault,
+            };
+            const config = { headers: getApiAuthHeaders() };
+            if (isEditing && editingId) {
+                await axios.put(`${API_URL}/addresses/${editingId}`, payload, config);
+            } else {
+                await axios.post(`${API_URL}/addresses`, payload, config);
+            }
+            setModalVisible(false);
+            resetForm();
+            await fetchAddresses();
+            Toast.show({ type: "success", text1: isEditing ? "Address updated" : "Address saved" });
+        } catch (error: any) {
+            Toast.show({
+                type: "error",
+                text1: "Could not save address",
+                text2: error.response?.data?.message || error.message || "Check your connection and sign-in.",
+            });
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     const handleDeleteAddress = async (id: string) => {
-
+        try {
+            await axios.delete(`${API_URL}/addresses/${id}`, {
+                headers: getApiAuthHeaders(),
+            });
+            await fetchAddresses();
+            Toast.show({ type: "success", text1: "Address deleted" });
+        } catch (error: any) {
+            Toast.show({
+                type: "error",
+                text1: "Could not delete address",
+                text2: error.response?.data?.message || error.message || "Check your connection and sign-in.",
+            });
+        }
     };
 
     const resetForm = () => {
         setStreet("");
         setCity("");
-        setState("");
+        setProvince("");
         setZipCode("");
         setCountry("");
         setType("Home");
@@ -159,8 +213,8 @@ export default function Addresses() {
                                     <TextInput className="bg-surface p-4 rounded-xl text-primary" placeholder="New York" value={city} onChangeText={setCity} />
                                 </View>
                                 <View className="flex-1">
-                                    <Text className="text-primary font-medium mb-2">State</Text>
-                                    <TextInput className="bg-surface p-4 rounded-xl text-primary" placeholder="NY" value={state} onChangeText={setState} />
+                                    <Text className="text-primary font-medium mb-2">Province</Text>
+                                    <TextInput className="bg-surface p-4 rounded-xl text-primary" placeholder="Gauteng" value={province} onChangeText={setProvince} />
                                 </View>
                             </View>
 

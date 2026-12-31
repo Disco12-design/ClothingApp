@@ -243,11 +243,7 @@ export const updateProduct = async (req: Request, res: Response) => {
 export const deleteProduct = async (req: Request, res: Response) => {
 
     try {
-        const product = await Product.findByIdAndUpdate(
-            req.params.id,
-            { isActive: false },
-            { new: true }
-        )
+        const product = await Product.findById(req.params.id)
 
         if (!product) {
             return res.status(404).json({
@@ -256,21 +252,22 @@ export const deleteProduct = async (req: Request, res: Response) => {
             })
         }
 
-       if(product.images && product.images.length > 0){
-        const deletePromises = product.images.map((imageUrl)=>{
-            const publicIdMatch = imageUrl.match(/\/v\d+\/(.+)\.[a-z]+$/i)
-            const publicId = publicIdMatch ? publicIdMatch[1] : null
+        await Product.findByIdAndDelete(req.params.id)
 
-            if(publicId){
-                return cloudinary.uploader.destroy(publicId)
+        const publicIds = product.images
+            .map((imageUrl) => imageUrl.match(/\/v\d+\/(.+)\.[a-z]+$/i)?.[1])
+            .filter((publicId): publicId is string => Boolean(publicId))
+
+        const cleanupResults = await Promise.allSettled(
+            publicIds.map((publicId) => cloudinary.uploader.destroy(publicId)),
+        )
+        cleanupResults.forEach((result) => {
+            if (result.status === "rejected") {
+                console.warn("Could not remove a deleted product image from Cloudinary:", result.reason)
             }
-            return Promise.resolve()
         })
-        await Promise.all(deletePromises)
-       }
 
-       await Product.findByIdAndDelete(req.params.id)
-       res.json({success:true, message: "Product deleted"})
+        return res.json({ success: true, message: "Product deleted" })
 
     } catch (error: any) {
         res.status(500).json({
