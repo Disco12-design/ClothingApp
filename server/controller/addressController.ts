@@ -1,5 +1,6 @@
 
 import Address from "../models/Address.js";
+import mongoose from "mongoose";
 import { Response, Request } from "express";
 
 
@@ -55,6 +56,10 @@ export  const addAddresses = async (req:Request, res:Response) => {
 export  const updateAddresses = async (req:Request, res:Response) => {
     try {
 
+       if (!mongoose.isValidObjectId(req.params.id)) {
+        return res.status(400).json({ success: false, message: "Invalid address ID." })
+       }
+
        const {type, street, city, province, zipCode, country, isDefault} = req.body
 
        let addressItem = await Address.findById(req.params.id)
@@ -87,6 +92,10 @@ export  const updateAddresses = async (req:Request, res:Response) => {
 //DELETE /api/address/:id
 export const deleteAddress = async (req: Request, res: Response) => {
     try {
+
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({ success: false, message: "Invalid address ID." })
+        }
 
         const addressItem = await Address.findById(req.params.id)
 

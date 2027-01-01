@@ -1,6 +1,5 @@
-import { dummyWishlist } from "@/assets/assets";
 import { WishlistContextType, Product } from "@/constants/types";
-import { createContext,ReactNode,useContext,useEffect, useState} from "react";
+import { createContext,ReactNode,useContext, useState} from "react";
 
 
 const wishlistContext = createContext<WishlistContextType | undefined>(
@@ -14,16 +13,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
 
   const [wishlist, setWishlist] = useState<Product[]>([]);
 
-  const [loading, setLoading] = useState(false);
-
-
-  const fetchWishlist = async () => {
-    setLoading(true); // start loading
-
-    setWishlist(dummyWishlist); // save dummy products into wishlist
-
-    setLoading(false); // stop loading
-  };
+  const [loading] = useState(false);
 
  
 
@@ -50,10 +40,6 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   };
 
  
-  useEffect(() => {
-    fetchWishlist();
-  }, []);
-
   return (
     <wishlistContext.Provider
       value={{

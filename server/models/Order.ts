@@ -3,6 +3,10 @@ import { IOrder } from "../types/index.js";
 
 // Order Item Schema
 const orderItemSchema = new mongoose.Schema({
+    name: {
+        type: String,
+        trim: true
+    },
     product: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Product",

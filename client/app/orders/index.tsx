@@ -1,12 +1,16 @@
-import { useRouter } from "expo-router";
-import React, { useEffect, useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import React, { useCallback, useState } from "react";
 import { FlatList, Text, TouchableOpacity, View, ActivityIndicator, ScrollView, Image } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Header from "@/components/Header";
 import { COLORS, getStatusColor } from "@/constants";
 import type { Order } from "@/constants/types";
-import { dummyOrders, formatDate } from "@/assets/assets";
+import { formatDate } from "@/assets/assets";
+import axios from "axios";
+import Toast from "react-native-toast-message";
+import { API_URL } from "@/constants/api";
+import { getApiAuthHeaders } from "@/lib/api";
 
 export default function Orders() {
     const router = useRouter();
@@ -14,13 +18,20 @@ export default function Orders() {
     const [loading, setLoading] = useState(true);
 
     const fetchOrders = async () => {
-        setOrders(dummyOrders as Order[]);
-        setLoading(false);
+        try {
+            const response = await axios.get(`${API_URL}/orders`, { headers: getApiAuthHeaders() });
+            setOrders(response.data.data as Order[]);
+        } catch (error: any) {
+            Toast.show({ type: "error", text1: "Could not load orders", text2: error.response?.data?.message || error.message });
+        } finally {
+            setLoading(false);
+        }
     };
 
-    useEffect(() => {
-        fetchOrders();
-    }, []);
+    useFocusEffect(useCallback(() => {
+        setLoading(true);
+        void fetchOrders();
+    }, []));
 
     return (
         <SafeAreaView className="flex-1 bg-surface" edges={['top']}>

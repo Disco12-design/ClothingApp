@@ -14,9 +14,10 @@ import Header from "@/components/Header";
 import { Ionicons } from "@expo/vector-icons";
 
 export default function Checkout() {
-  const { cartTotal } = useCart();
+  const { cartItems, cartTotal, clearCart } = useCart();
   const router = useRouter();
   const [pageLoading, setPageLoading] = useState(true);
+  const [placingOrder, setPlacingOrder] = useState(false);
   const [selectedAddress, setSelectedAddress] = useState<Address | null>(null);
   const shipping = 35.0;
   const total = cartTotal + shipping;
@@ -45,12 +46,45 @@ export default function Checkout() {
     void fetchAddress();
   }, []));
 
-  const handlePlaceOrder = () => {
-    Toast.show({
-      type: "info",
-      text1: "Checkout preview",
-      text2: "Order placement isn't connected yet. No order was placed.",
-    });
+  const handlePlaceOrder = async () => {
+    if (!selectedAddress) {
+      Toast.show({ type: "error", text1: "Add a shipping address first" });
+      return;
+    }
+    if (cartItems.length === 0) {
+      Toast.show({ type: "error", text1: "Your cart is empty" });
+      return;
+    }
+
+    setPlacingOrder(true);
+    try {
+      const headers = getApiAuthHeaders();
+      // CartContext is local, so sync its current contents before creating an order.
+      await axios.delete(`${API_URL}/cart`, { headers });
+      for (const item of cartItems) {
+        await axios.post(`${API_URL}/cart/add`, {
+          productId: item.productId,
+          quantity: item.quantity,
+          size: item.size,
+        }, { headers });
+      }
+
+      const response = await axios.post(`${API_URL}/orders`, {
+        shippingAddress: selectedAddress,
+        paymentMethod: "cash",
+      }, { headers });
+      await clearCart();
+      Toast.show({ type: "success", text1: "Order placed" });
+      router.replace(`/orders/${response.data.data._id}`);
+    } catch (error: any) {
+      Toast.show({
+        type: "error",
+        text1: "Could not place order",
+        text2: error.response?.data?.message || error.message || "Please try again.",
+      });
+    } finally {
+      setPlacingOrder(false);
+    }
   };
 
   if (pageLoading) {
@@ -153,8 +187,11 @@ export default function Checkout() {
             accessibilityRole="button"
             className="h-14 items-center justify-center rounded-full bg-primary"
             onPress={handlePlaceOrder}
+            disabled={placingOrder}
           >
-            <Text className="text-white text-base font-semibold">Place order</Text>
+            <Text className="text-white text-base font-semibold">
+              {placingOrder ? "Placing order..." : "Place order"}
+            </Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

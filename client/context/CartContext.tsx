@@ -1,4 +1,3 @@
-import { dummyCart } from "@/assets/assets";
 import { Product } from "@/constants/types";
 import {createContext, ReactNode, useContext, useState} from "react";
 
@@ -26,7 +25,8 @@ type CartContextType = {
   // add product to cart
   addToCart: (
     product: Product,
-    size: string
+    size: string,
+    quantity?: number,
   ) => Promise<void>;
 
   // remove product from cart
@@ -74,22 +74,15 @@ export function CartProvider({
   children: ReactNode;
 }) {
 
-  const [cartItems, setCartItems] = useState<CartItem[]>(() =>
-    dummyCart.items.map((item) => ({
-      id: item.product._id,
-      productId: item.product._id,
-      product: item.product,
-      quantity: item.quantity,
-      size: item.size,
-      price: item.price,
-    }))
-  );
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
 
 
   const addToCart = async (
     product: Product,
-    size: string
+    size: string,
+    quantity = 1,
   ) => {
+    const quantityToAdd = Math.max(1, Math.floor(quantity));
     setCartItems((items) => {
       const exists = items.some(
         (item) => item.productId === product._id && item.size === size
@@ -97,7 +90,7 @@ export function CartProvider({
       if (exists) {
         return items.map((item) =>
           item.productId === product._id && item.size === size
-            ? { ...item, quantity: item.quantity + 1 }
+            ? { ...item, quantity: item.quantity + quantityToAdd }
             : item
         );
       }
@@ -105,7 +98,7 @@ export function CartProvider({
         id: product._id,
         productId: product._id,
         product,
-        quantity: 1,
+        quantity: quantityToAdd,
         size,
         price: product.price,
       }];

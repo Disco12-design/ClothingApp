@@ -1,14 +1,15 @@
 import { View, Text, TouchableOpacity, FlatList, TextInput, ScrollView } from 'react-native'
-import React, { useEffect, useMemo, useState } from 'react'
-import { useLocalSearchParams } from 'expo-router'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Product } from '@/constants/types'
-import { dummyProducts } from '@/assets/assets'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Header from '@/components/Header'
 import { Ionicons } from '@expo/vector-icons'
 import { CATEGORIES, COLORS } from '@/constants'
 import ProductCard from '@/components/ProductCard'
 import ProductCardSkeleton from '@/components/ProductCardSkeleton'
+import { getProducts } from '@/lib/products'
+import Toast from 'react-native-toast-message'
 
 const PAGE_SIZE = 10
 const FILTERS = ['All', ...CATEGORIES.map((c) => c.name)]
@@ -26,6 +27,7 @@ export default function Shop() {
     const params = useLocalSearchParams<{ category?: string }>()
 
     const [loading, setLoading] = useState(true)
+    const [products, setProducts] = useState<Product[]>([])
     const [query, setQuery] = useState('')
     const [category, setCategory] = useState(
         params.category && FILTERS.includes(params.category) ? params.category : 'All',
@@ -33,9 +35,17 @@ export default function Shop() {
     const [sortIndex, setSortIndex] = useState(0)
     const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
 
-    useEffect(() => {
-        setLoading(false)
-    }, [])
+    useFocusEffect(useCallback(() => {
+        let active = true
+        setLoading(true)
+        getProducts()
+            .then((items) => { if (active) setProducts(items) })
+            .catch((error) => {
+                if (active) Toast.show({ type: 'error', text1: 'Could not load products', text2: error.response?.data?.message || error.message })
+            })
+            .finally(() => { if (active) setLoading(false) })
+        return () => { active = false }
+    }, []))
 
     useEffect(() => {
         setVisibleCount(PAGE_SIZE)
@@ -43,7 +53,7 @@ export default function Shop() {
 
     const filtered = useMemo(() => {
         const q = query.trim().toLowerCase()
-        const list = (dummyProducts as Product[]).filter(
+        const list = products.filter(
             (p) =>
                 (category === 'All' || categoryName(p) === category) &&
                 (!q || p.name.toLowerCase().includes(q)),
@@ -52,7 +62,7 @@ export default function Shop() {
         if (sort === 'low') return [...list].sort((a, b) => a.price - b.price)
         if (sort === 'high') return [...list].sort((a, b) => b.price - a.price)
         return list
-    }, [query, category, sortIndex])
+    }, [products, query, category, sortIndex])
 
     const visible = filtered.slice(0, visibleCount)
 
