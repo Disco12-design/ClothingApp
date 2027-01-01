@@ -1,5 +1,6 @@
 
 import { Request, Response } from "express"
+import mongoose from "mongoose"
 import Product from "../models/Products.js"
 import cloudinary from "../config/cloudinary.js"
 
@@ -10,21 +11,26 @@ export const getProducts = async (req: Request, res: Response) => {
 
     try {
         const { page = 1, limit = 10 } = req.query
+        const pageNumber = Number(page)
+        const limitNumber = Number(limit)
+        if (!Number.isInteger(pageNumber) || pageNumber < 1 || !Number.isInteger(limitNumber) || limitNumber < 1 || limitNumber > 1000) {
+            return res.status(400).json({ success: false, message: "Page must be positive and limit must be between 1 and 1000." })
+        }
         const query: any = { isActive: true }
 
         const total = await Product.countDocuments(query)
 
         const products = await Product.find(query)
-            .skip((Number(page) - 1) * Number(limit))
-            .limit(Number(limit))
+            .skip((pageNumber - 1) * limitNumber)
+            .limit(limitNumber)
 
         res.json({
             success: true,
             data: products,
             pagination: {
                 total,
-                page: Number(page),
-                pages: Math.ceil(total / Number(limit))
+                page: pageNumber,
+                pages: Math.ceil(total / limitNumber)
             }
         })
 
@@ -39,6 +45,9 @@ export const getProducts = async (req: Request, res: Response) => {
 export const getProduct = async (req: Request, res: Response) => {
 
     try {
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({ success: false, message: "Invalid product ID." })
+        }
         const product = await Product.findById(req.params.id)
 
         if (!product) {
@@ -133,6 +142,9 @@ export const createProduct = async (req: Request, res: Response) => {
 export const updateProduct = async (req: Request, res: Response) => {
 
     try {
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({ success: false, message: "Invalid product ID." })
+        }
         let images: string[] = []
 
         // Handle existing images
@@ -243,11 +255,10 @@ export const updateProduct = async (req: Request, res: Response) => {
 export const deleteProduct = async (req: Request, res: Response) => {
 
     try {
-        const product = await Product.findByIdAndUpdate(
-            req.params.id,
-            { isActive: false },
-            { new: true }
-        )
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({ success: false, message: "Invalid product ID." })
+        }
+        const product = await Product.findById(req.params.id)
 
         if (!product) {
             return res.status(404).json({
@@ -256,21 +267,22 @@ export const deleteProduct = async (req: Request, res: Response) => {
             })
         }
 
-       if(product.images && product.images.length > 0){
-        const deletePromises = product.images.map((imageUrl)=>{
-            const publicIdMatch = imageUrl.match(/\/v\d+\/(.+)\.[a-z]+$/i)
-            const publicId = publicIdMatch ? publicIdMatch[1] : null
+        await Product.findByIdAndDelete(req.params.id)
 
-            if(publicId){
-                return cloudinary.uploader.destroy(publicId)
+        const publicIds = product.images
+            .map((imageUrl) => imageUrl.match(/\/v\d+\/(.+)\.[a-z]+$/i)?.[1])
+            .filter((publicId): publicId is string => Boolean(publicId))
+
+        const cleanupResults = await Promise.allSettled(
+            publicIds.map((publicId) => cloudinary.uploader.destroy(publicId)),
+        )
+        cleanupResults.forEach((result) => {
+            if (result.status === "rejected") {
+                console.warn("Could not remove a deleted product image from Cloudinary:", result.reason)
             }
-            return Promise.resolve()
         })
-        await Promise.all(deletePromises)
-       }
 
-       await Product.findByIdAndDelete(req.params.id)
-       res.json({success:true, message: "Product deleted"})
+        return res.json({ success: true, message: "Product deleted" })
 
     } catch (error: any) {
         res.status(500).json({

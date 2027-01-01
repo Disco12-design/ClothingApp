@@ -1,12 +1,15 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useLocalSearchParams } from "expo-router";
-import React, { useEffect, useState } from "react";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import React, { useCallback, useState } from "react";
 import { Image, ScrollView, Text, View, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Header from "@/components/Header";
 import { COLORS } from "@/constants";
 import type { Order, Product } from "@/constants/types";
-import { dummyOrders } from "@/assets/assets";
+import axios from "axios";
+import Toast from "react-native-toast-message";
+import { API_URL } from "@/constants/api";
+import { getApiAuthHeaders } from "@/lib/api";
 
 export default function OrderDetails() {
     const { id } = useLocalSearchParams();
@@ -14,13 +17,22 @@ export default function OrderDetails() {
     const [loading, setLoading] = useState(true);
 
     const fetchOrderDetails = async () => {
-        setOrder(dummyOrders.find((order) => order._id === id) as any);
-        setLoading(false);
+        try {
+            if (typeof id !== "string") return;
+            const response = await axios.get(`${API_URL}/orders/${id}`, { headers: getApiAuthHeaders() });
+            setOrder(response.data.data as Order);
+        } catch (error: any) {
+            Toast.show({ type: "error", text1: "Could not load order", text2: error.response?.data?.message || error.message });
+            setOrder(null);
+        } finally {
+            setLoading(false);
+        }
     };
 
-    useEffect(() => {
-        fetchOrderDetails();
-    }, [id]);
+    useFocusEffect(useCallback(() => {
+        setLoading(true);
+        void fetchOrderDetails();
+    }, [id]));
 
     if (loading) {
         return (
@@ -87,7 +99,7 @@ export default function OrderDetails() {
                             <View key={index} className={`flex-row ${index !== order.items.length - 1 && 'border-b border-gray-100 pb-4 mb-4'}`}>
                                 {image && <Image source={{ uri: image }} className="w-16 h-16 rounded-lg bg-gray-100" resizeMode="contain" />}
                                 <View className="flex-1 ml-3 justify-center">
-                                    <Text className="text-primary font-medium" numberOfLines={1}>{item.name}</Text>
+                                    <Text className="text-primary font-medium" numberOfLines={1}>{item.name || productData?.name || "Product"}</Text>
                                     <Text className="text-secondary text-xs">Size: {item.size}</Text>
                                     <View className="flex-row justify-between items-center mt-2">
                                         <Text className="text-primary font-bold">R{item.price}</Text>

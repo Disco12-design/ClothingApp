@@ -7,7 +7,8 @@ import {
   TextInput,
   useWindowDimensions,
 } from 'react-native'
-import React, { useState, useEffect } from 'react'
+import React, { useState, useCallback } from 'react'
+import { useFocusEffect } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Toast from 'react-native-toast-message'
 import Header from '@/components/Header'
@@ -16,9 +17,9 @@ import { useRouter } from 'expo-router'
 import { CATEGORIES, COLORS } from '@/constants'
 import CategoryItems from '@/components/CategoryItems'
 import { Product } from '@/constants/types'
-import { dummyProducts } from '@/assets/assets'
 import ProductCard from '@/components/ProductCard'
 import ProductCardSkeleton from '@/components/ProductCardSkeleton'
+import { getProducts } from '@/lib/products'
 
 const SCREEN_PADDING = 16
 
@@ -38,14 +39,17 @@ export default function Home() {
     ...CATEGORIES,
   ]
 
-  const fetchProducts = async () => {
-    setProducts(dummyProducts as Product[])
-    setLoading(false)
-  }
-
-  useEffect(() => {
-    fetchProducts()
-  }, [])
+  useFocusEffect(useCallback(() => {
+    let active = true
+    setLoading(true)
+    getProducts()
+      .then((items) => { if (active) setProducts(items) })
+      .catch((error) => {
+        if (active) Toast.show({ type: 'error', text1: 'Could not load products', text2: error.response?.data?.message || error.message })
+      })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, []))
 
   const handleSubscribe = () => {
     if (!email.includes('@')) {
@@ -162,6 +166,9 @@ export default function Home() {
             : products.slice(0, 6).map((product) => (
                 <ProductCard key={product._id} product={product} />
               ))}
+          {!loading && products.length === 0 && (
+            <Text className='text-secondary py-4'>No products available yet.</Text>
+          )}
         </View>
 
         {/* Newsletter */}

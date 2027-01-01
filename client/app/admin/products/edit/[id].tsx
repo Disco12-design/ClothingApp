@@ -65,10 +65,15 @@ export default function EditProduct() {
     }, [id]);
 
     const pickImages = async () => {
+        const remainingSlots = 5 - existingImages.length - newImages.length;
+        if (remainingSlots <= 0) {
+            Toast.show({ type: "info", text1: "Maximum images reached", text2: "Remove an image before adding another." });
+            return;
+        }
         const result = await ImagePicker.launchImageLibraryAsync({
             mediaTypes: ImagePicker.MediaTypeOptions.Images,
             allowsMultipleSelection: true,
-            selectionLimit: 5 - (existingImages.length + newImages.length),
+            selectionLimit: remainingSlots,
             quality: 0.8,
         });
 
@@ -91,7 +96,7 @@ export default function EditProduct() {
     };
 
     const handleSubmit = async () => {
-        if (!name.trim() || !description.trim() || !price || !category || !sizes.trim() || existingImages.length + newImages.length === 0) {
+        if (!name.trim() || !description.trim() || !price || !category || existingImages.length + newImages.length === 0) {
             Toast.show({
                 type: 'error',
                 text1: 'Missing Fields',
@@ -166,7 +171,7 @@ export default function EditProduct() {
                     onChangeText={setName}
                 />
 
-                <Text className="text-secondary text-xs font-bold mb-1 uppercase">Price ($) *</Text>
+                <Text className="text-secondary text-xs font-bold mb-1 uppercase">Price (R) *</Text>
                 <TextInput
                     className="bg-surface p-3 rounded-lg mb-4 text-primary"
                     keyboardType="decimal-pad"

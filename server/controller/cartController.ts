@@ -1,5 +1,6 @@
 
 import { Request, Response } from "express"
+import mongoose from "mongoose"
 import Cart from "../models/Cart.js"
 import Product from "../models/Products.js"
 
@@ -27,15 +28,18 @@ export const addToCart = async (req: Request, res: Response) => {
     try {
 
         const {productId, quantity = 1, size} = req.body
+        if (!mongoose.isValidObjectId(productId)) {
+            return res.status(400).json({ success: false, message: "Invalid product ID." })
+        }
+        if (!Number.isInteger(quantity) || quantity < 1) {
+            return res.status(400).json({ success: false, message: "Quantity must be a positive whole number." })
+        }
         const product = await Product.findById(productId)
 
         if(!product){
             return res.status(404).json({success:false, message:"Product not found"})
         }
         
-        if(product.stock < quantity){
-            return res.status(404).json({success:false, message:"Insufficient stock"})
-        }
         let cart = await Cart.findOne({user: req.user._id})
 
         if(!cart){
@@ -46,6 +50,10 @@ export const addToCart = async (req: Request, res: Response) => {
         const existingItem = cart.items.find((item)=>{
             return item.product.toString() === productId && item.size ===size
         })
+
+        if (product.stock < (existingItem?.quantity ?? 0) + quantity) {
+            return res.status(400).json({ success: false, message: "Insufficient stock" })
+        }
 
         if(existingItem){
             existingItem.quantity += quantity
@@ -78,6 +86,12 @@ export const updateToCart = async (req: Request, res: Response) => {
     try {
         const {quantity,size} = req.body
         const {productId} = req.params
+        if (!mongoose.isValidObjectId(productId)) {
+            return res.status(400).json({ success: false, message: "Invalid product ID." })
+        }
+        if (!Number.isInteger(quantity)) {
+            return res.status(400).json({ success: false, message: "Quantity must be a whole number." })
+        }
         const cart = await Cart.findOne({user: req.user._id})
 
         if(!cart){
@@ -122,9 +136,12 @@ export const removeCart = async (req: Request, res: Response) => {
     try {
 
         const { size } = req.query
+        if (!mongoose.isValidObjectId(req.params.productId)) {
+            return res.status(400).json({ success: false, message: "Invalid product ID." })
+        }
         const cart = await Cart.findOne({ user: req.user._id })
 
-        if (!cart || !size) {
+        if (!cart || typeof size !== "string" || !size) {
             return res.status(404).json({
                 success: false,
                 message: "Cart not found"

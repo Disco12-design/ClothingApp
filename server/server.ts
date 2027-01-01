@@ -19,6 +19,7 @@ const app = express();
 app.use(cors())
 app.post('/api/clerk', express.raw({type:"application/json"}), clerkWebhook)
 app.use(express.json());
+// API testing uses the development admin token and does not need Clerk keys.
 if (!developmentAdminConfig) app.use(clerkMiddleware())
 
 const port = Number(process.env.PORT || 3000);
